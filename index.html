@@ -1,593 +1,369 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سوقنا | Souqna - التوصيل المحلي في سيدي بطاش والنواحي</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Font: Cairo -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: #f1f5f9;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .fade-in { animation: fadeIn 0.25s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .role-card:active {
-            transform: scale(0.98);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سوقنا | Souqna — التوصيل المحلي في سيدي بطاش والنواحي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f1f5f9;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .role-card:active {
+      transform: scale(0.98);
+    }
+  </style>
 </head>
-<body class="text-slate-800 max-w-md mx-auto bg-white min-h-screen shadow-2xl relative overflow-x-hidden"> 
+<body class="text-slate-800 min-h-screen overflow-x-hidden">
+  <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl relative flex flex-col justify-between overflow-x-hidden">
 
-    <!-- ======================== TOAST NOTIFICATION ======================== -->
-    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-3 rounded-2xl shadow-xl text-white text-sm font-bold flex items-center gap-2 transition-all duration-300 max-w-[92%]">
-        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
-        <span id="toast-msg"></span>
-    </div> 
+    <!-- Toast -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl shadow-xl bg-slate-900 text-white text-sm font-bold flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toast-msg"></span>
+    </div>
 
-    <!-- =================================================================== -->
-    <!-- 0. LANDING / ROLE SELECTION PAGE (الصفحة الأولى - اختيار الدور)     -->
-    <!-- =================================================================== -->
-    <section id="view-landing" class="min-h-screen flex flex-col justify-between p-5 bg-gradient-to-b from-emerald-50 via-white to-slate-50 fade-in">
-        <!-- Brand Header -->
-        <div class="pt-6 text-center space-y-3">
-            <div class="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xl shadow-emerald-200/80">
-                <i class="fa-solid fa-basket-shopping text-4xl"></i>
-            </div>
-            <div>
-                <h1 class="text-3xl font-black text-slate-900 tracking-tight">سوقنا <span class="text-emerald-600">| Souqna</span></h1>
-                <p class="text-sm font-bold text-slate-600 mt-1 flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-location-dot text-emerald-500"></i>
-                    التوصيل المحلي في سيدي بطاش والنواحي
-                </p>
-                <p class="text-xs text-slate-500 mt-1">مسمن، حرشة، بقالة، مشويات ووجبات تصلك لباب دارك</p>
-            </div>
-        </div> 
+    <!-- Landing View -->
+    <main id="view-landing" class="p-5 flex-1 flex flex-col justify-between bg-gradient-to-b from-emerald-50/70 via-white to-slate-50">
+      <div>
+        <div class="pt-6 text-center space-y-3">
+          <div class="mx-auto w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-basket-shopping text-4xl"></i>
+          </div>
+          <div>
+            <h1 class="text-3xl font-black text-slate-900">سوقنا <span class="text-emerald-600">| Souqna</span></h1>
+            <p class="text-sm font-bold text-slate-600 mt-1 flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-location-dot text-emerald-500"></i>
+              التوصيل المحلي في سيدي بطاش والنواحي
+            </p>
+            <p class="text-xs text-slate-500 mt-1">مسمن، حرشة، بقالة، مشويات ووجبات تصلك لباب دارك</p>
+          </div>
+        </div>
 
-        <!-- Three Big Prominent Role Cards -->
-        <div class="my-6 space-y-3.5">
-            <p class="text-center text-xs font-extrabold text-slate-500 mb-1">اختر نوع حسابك للدخول</p> 
+        <div class="my-7 space-y-3.5">
+          <p class="text-center text-xs font-extrabold text-slate-500">اختر نوع حسابك للدخول</p>
 
-            <!-- 1. Customer Card -->
-            <button onclick="openRoleAuth('customer')" class="role-card w-full text-right p-4 rounded-3xl bg-gradient-to-l from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-200 hover:shadow-xl transition flex items-center justify-between gap-3 border-2 border-emerald-400/30">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl shrink-0">
-                        <i class="fa-solid fa-bag-shopping"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg font-extrabold leading-tight">زبون (Customer)</h2>
-                        <p class="text-xs text-emerald-100 mt-0.5">تصفح المتاجر واطلب ما تحتاجه لباب دارك</p>
-                    </div>
-                </div>
-                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </div>
-            </button> 
+          <button type="button" onclick="openRoleAuth('customer')" class="role-card w-full text-right p-4 rounded-3xl bg-gradient-to-l from-emerald-600 to-teal-500 text-white shadow-md transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-bag-shopping text-xl"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-lg font-extrabold truncate">زبون (Customer)</h2>
+                <p class="text-xs text-emerald-50 truncate">تصفح المتاجر واطلب ما تحتاجه لباب دارك</p>
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </div>
+          </button>
 
-            <!-- 2. Vendor Card -->
-            <button onclick="openRoleAuth('vendor')" class="role-card w-full text-right p-4 rounded-3xl bg-gradient-to-l from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-200 hover:shadow-xl transition flex items-center justify-between gap-3 border-2 border-amber-300/30 relative">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl shrink-0">
-                        <i class="fa-solid fa-store"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg font-extrabold leading-tight">صاحب محل (Vendor)</h2>
-                        <p class="text-xs text-amber-100 mt-0.5">استقبل الطلبات، جهّزها وأدر منتجات متجرك</p>
-                    </div>
-                </div>
-                <div class="flex flex-col items-center gap-1 shrink-0">
-                    <span id="landing-vendor-badge" class="hidden bg-red-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">0 جديد</span>
-                    <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-                        <i class="fa-solid fa-arrow-left text-sm"></i>
-                    </div>
-                </div>
-            </button> 
+          <button type="button" onclick="openRoleAuth('vendor')" class="role-card w-full text-right p-4 rounded-3xl bg-gradient-to-l from-amber-500 to-orange-500 text-white shadow-md transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-store text-xl"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-lg font-extrabold truncate">صاحب محل (Vendor)</h2>
+                <p class="text-xs text-amber-50 truncate">استقبل الطلبات، جهّزها وأدر منتجات متجرك</p>
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </div>
+          </button>
 
-            <!-- 3. Driver / Livreur Card -->
-            <button onclick="openRoleAuth('driver')" class="role-card w-full text-right p-4 rounded-3xl bg-gradient-to-l from-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-200 hover:shadow-xl transition flex items-center justify-between gap-3 border-2 border-blue-400/30 relative">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl shrink-0">
-                        <i class="fa-solid fa-motorcycle"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg font-extrabold leading-tight">ليفور / سائق (Driver)</h2>
-                        <p class="text-xs text-blue-100 mt-0.5">استلم الطلبات الجاهزة ووصلها للزبائن</p>
-                    </div>
-                </div>
-                <div class="flex flex-col items-center gap-1 shrink-0">
-                    <span id="landing-driver-badge" class="hidden bg-emerald-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">0 جاهز</span>
-                    <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-                        <i class="fa-solid fa-arrow-left text-sm"></i>
-                    </div>
-                </div>
-            </button>
-        </div> 
+          <button type="button" onclick="openRoleAuth('driver')" class="role-card w-full text-right p-4 rounded-3xl bg-gradient-to-l from-blue-600 to-indigo-600 text-white shadow-md transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-motorcycle text-xl"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-lg font-extrabold truncate">ليفور / سائق (Driver)</h2>
+                <p class="text-xs text-blue-50 truncate">استلم الطلبات الجاهزة ووصلها للزبائن</p>
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-chevron-left text-sm"></i>
+            </div>
+          </button>
+        </div>
+      </div>
 
-        <!-- Footer Info -->
-        <div class="text-center pb-3 space-y-1.5">
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                مربوط لحظياً بقاعدة البيانات • الدفع عند الاستلام
-            </div>
-            <p class="text-[11px] text-slate-400">سوقنا © 2026 — سيدي بطاش والنواحي</p>
-        </div>
-    </section> 
+      <footer class="pt-4 pb-2 text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          الدفع عند الاستلام • سيدي بطاش والنواحي
+        </div>
+        <p class="text-[11px] text-slate-400">سوقنا © 2026 — سيدي بطاش والنواحي</p>
+      </footer>
+    </main>
 
-    <!-- =================================================================== -->
-    <!-- 0.5 QUICK ROLE LOGIN MODAL (شاشة تسجيل دخول / متابعة سريعة)         -->
-    <!-- =================================================================== -->
-    <div id="role-auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 fade-in">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div id="auth-modal-icon-wrap" class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
-                        <i id="auth-modal-icon" class="fa-solid fa-bag-shopping"></i>
-                    </div>
-                    <div>
-                        <h3 id="auth-modal-title" class="font-extrabold text-slate-900 text-base">الدخول كزبون</h3>
-                        <p id="auth-modal-subtitle" class="text-[11px] text-slate-500">أدخل بياناتك أو تابع مباشرة</p>
-                    </div>
-                </div>
-                <button onclick="closeRoleAuth()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div> 
+    <!-- App Dashboard View -->
+    <section id="view-app" class="hidden flex-1 flex flex-col">
+      <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p id="app-role-badge" class="text-[11px] font-extrabold text-emerald-600"></p>
+          <h2 id="app-user-name" class="text-sm font-black text-slate-900 truncate"></h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleCart()" class="relative px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
+            <i class="fa-solid fa-cart-shopping ml-1"></i>
+            <span id="cart-count">0</span>
+          </button>
+          <button type="button" onclick="logoutRole()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+            خروج
+          </button>
+        </div>
+      </header>
 
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل / اسم المحل</label>
-                    <input id="auth-name" type="text" placeholder="مثال: محمد العلمي" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
-                    <input id="auth-phone" type="tel" placeholder="06XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none text-sm text-left" dir="ltr">
-                </div>
-            </div> 
+      <div id="app-content" class="p-4 space-y-4 flex-1"></div>
+    </section>
 
-            <div class="space-y-2 pt-1">
-                <button id="auth-confirm-btn" onclick="confirmRoleLogin()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
-                    دخول إلى الصفحة
-                </button>
-                <button onclick="quickEnterRole()" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-                    متابعة مباشرة بدون تسجيل بيانات
-                </button>
-            </div>
-        </div>
-    </div> 
+    <!-- Auth Modal -->
+    <div id="role-auth-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="auth-icon-wrap" class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
+              <i id="auth-icon" class="fa-solid fa-user text-lg"></i>
+            </div>
+            <div>
+              <h3 id="auth-title" class="text-base font-black text-slate-900">تسجيل الدخول</h3>
+              <p id="auth-subtitle" class="text-xs text-slate-500">أدخل معلوماتك للمتابعة</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeRoleAuth()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
 
-    <!-- =================================================================== -->
-    <!-- APP SHELL (يظهر فقط بعد اختيار الدور والدخول)                       -->
-    <!-- =================================================================== -->
-    <div id="app-shell" class="hidden pb-20"> 
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل</label>
+            <input id="auth-name" type="text" placeholder="مثال: فتح الله" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
+            <input id="auth-phone" type="tel" placeholder="06XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
 
-        <!-- TOP STICKY HEADER (Inside any role page) -->
-        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm px-3.5 py-2.5">
-            <div class="flex items-center justify-between gap-2">
-                <!-- Brand & Active Role -->
-                <div class="flex items-center gap-2 min-w-0">
-                    <div id="header-role-icon" class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <i class="fa-solid fa-basket-shopping text-sm"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-sm font-extrabold text-slate-900 truncate leading-tight">سوقنا <span id="header-role-label" class="text-emerald-600">• الزبون</span></h1>
-                        <p id="header-user-name" class="text-[10px] text-slate-500 truncate">سيدي بطاش والنواحي</p>
-                    </div>
-                </div> 
+        <button id="auth-confirm-btn" type="button" onclick="submitRoleLogin()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow">
+          دخول الآن
+        </button>
+      </div>
+    </div>
 
-                <!-- Actions: Cart (Customer) + Switch Role / Logout -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="header-cart-btn" onclick="openCartModal()" class="hidden relative w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center transition">
-                        <i class="fa-solid fa-bag-shopping text-sm"></i>
-                        <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-orange-500 text-white text-[9px] font-extrabold flex items-center justify-center border border-white">0</span>
-                    </button>
-                    <button onclick="logoutToLanding()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5 border border-slate-200 transition">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>تبديل الدور / خروج</span>
-                    </button>
-                </div>
-            </div>
-        </header> 
+    <!-- Cart Drawer -->
+    <div id="cart-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-end justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-slate-900">سلة الطلبات</h3>
+          <button type="button" onclick="toggleCart()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto text-sm"></div>
+        <div class="flex items-center justify-between border-t pt-3 font-black">
+          <span>المجموع</span>
+          <span id="cart-total" class="text-emerald-600">0 درهم</span>
+        </div>
+        <button type="button" onclick="placeOrder()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm">
+          تأكيد الطلب (الدفع عند الاستلام)
+        </button>
+      </div>
+    </div>
+  </div>
 
-        <!-- MAIN CONTENT -->
-        <main class="px-4 py-4 space-y-5"> 
+  <script>
+    const ROLE_META = {
+      customer: { label: 'زبون', title: 'دخول الزبون', subtitle: 'اطلب مسمن، حرشة، بقالة أو مشويات', icon: 'fa-bag-shopping', btnClass: 'w-full py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm' },
+      vendor:   { label: 'صاحب محل', title: 'دخول صاحب المحل', subtitle: 'إدارة المنتجات والطلبات الواردة', icon: 'fa-store', btnClass: 'w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold text-sm' },
+      driver:   { label: 'ليفور', title: 'دخول السائق / الليفور', subtitle: 'استلام وتوصيل الطلبات الجاهزة', icon: 'fa-motorcycle', btnClass: 'w-full py-3 rounded-2xl bg-blue-600 text-white font-extrabold text-sm' }
+    };
 
-            <!-- =============================================================== -->
-            <!-- 1. CUSTOMER VIEW (صفحة الزبون)                                  -->
-            <!-- =============================================================== -->
-            <section id="view-customer" class="hidden fade-in space-y-4">
-                <!-- Sub Navigation (Shop / Track Orders) -->
-                <div class="grid grid-cols-2 gap-2 bg-emerald-50/80 p-1 rounded-2xl border border-emerald-100">
-                    <button id="cust-tab-shop" onclick="switchCustomerTab('shop')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-emerald-700 shadow-sm transition">
-                        <i class="fa-solid fa-store ml-1"></i> تصفح المنتجات
-                    </button>
-                    <button id="cust-tab-orders" onclick="switchCustomerTab('orders')" class="py-2 rounded-xl text-xs font-extrabold text-slate-600 transition relative">
-                        <i class="fa-solid fa-route ml-1"></i> تتبع طلباتي
-                        <span id="cust-orders-dot" class="hidden inline-block w-2 h-2 rounded-full bg-orange-500 mr-1"></span>
-                    </button>
-                </div> 
+    const PRODUCTS = [
+      { id: 1, name: 'مسمن بالزبدة والزيت', shop: 'مخبزة سيدي بطاش', price: 6 },
+      { id: 2, name: 'حرشة سخونة بالسميدة', shop: 'مخبزة سيدي بطاش', price: 5 },
+      { id: 3, name: 'وجبة مشويات + خبز', shop: 'مشويات البطاش', price: 45 },
+      { id: 4, name: 'قفّة بقالة أساسية', shop: 'بقالة الحي', price: 60 }
+    ];
 
-                <!-- Customer Shop Panel -->
-                <div id="customer-shop-panel" class="space-y-4">
-                    <div class="rounded-3xl bg-gradient-to-l from-emerald-600 to-teal-700 p-4 text-white shadow-lg shadow-emerald-100 relative overflow-hidden">
-                        <div class="relative z-10 max-w-[82%]">
-                            <span class="inline-block text-[10px] font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-full mb-1.5">
-                                توصيل بـ 5 د.م فقط • الدفع عند الاستلام
-                            </span>
-                            <h2 class="text-base font-extrabold leading-snug">كل ما تحتاجه في سيدي بطاش يصلك لباب دارك!</h2>
-                        </div>
-                        <i class="fa-solid fa-motorcycle text-7xl text-white/15 absolute -bottom-3 -left-3"></i>
-                    </div> 
+    let pendingRole = null;
+    let session = JSON.parse(localStorage.getItem('souqna_session') || 'null');
+    let cart = JSON.parse(localStorage.getItem('souqna_cart') || '[]');
+    let orders = JSON.parse(localStorage.getItem('souqna_orders') || '[]');
 
-                    <!-- Search -->
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input id="cust-search" type="text" oninput="renderCustomerProducts()" placeholder="ابحث عن مسمن، حرشة، مشويات، خضر..."
-                            class="w-full pr-11 pl-4 py-3 rounded-2xl bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-400 outline-none text-sm transition">
-                    </div> 
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
 
-                    <!-- Categories -->
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                        <button onclick="selectCategory('all')" data-cat="all" class="cat-btn shrink-0 px-4 py-2 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm transition">الكل</button>
-                        <button onclick="selectCategory('المسمن والحرشة')" data-cat="المسمن والحرشة" class="cat-btn shrink-0 px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 transition">🥞 المسمن والحرشة</button>
-                        <button onclick="selectCategory('البقالة')" data-cat="البقالة" class="cat-btn shrink-0 px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 transition">🛒 البقالة</button>
-                        <button onclick="selectCategory('المشويات والوجبات')" data-cat="المشويات والوجبات" class="cat-btn shrink-0 px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 transition">🍢 المشويات والوجبات</button>
-                        <button onclick="selectCategory('عروض اليوم')" data-cat="عروض اليوم" class="cat-btn shrink-0 px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 transition">🔥 عروض اليوم</button>
-                    </div> 
+    function openRoleAuth(role) {
+      pendingRole = role;
+      const meta = ROLE_META[role];
+      document.getElementById('auth-title').textContent = meta.title;
+      document.getElementById('auth-subtitle').textContent = meta.subtitle;
+      document.getElementById('auth-icon').className = `fa-solid ${meta.icon} text-lg`;
+      document.getElementById('auth-confirm-btn').className = meta.btnClass;
+      document.getElementById('role-auth-modal').classList.remove('hidden');
+    }
 
-                    <!-- Products Grid -->
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-extrabold text-slate-900 text-sm">المنتجات المتاحة</h3>
-                            <span id="cust-products-count" class="text-[11px] font-bold text-slate-500">0 منتج</span>
-                        </div>
-                        <div id="cust-products-grid" class="grid grid-cols-2 gap-3"></div>
-                    </div>
-                </div> 
+    function closeRoleAuth() {
+      pendingRole = null;
+      document.getElementById('role-auth-modal').classList.add('hidden');
+    }
 
-                <!-- Customer Orders Panel -->
-                <div id="customer-orders-panel" class="hidden space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-extrabold text-slate-900 text-base">تتبع طلباتي لحظياً</h3>
-                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">تحديث تلقائي</span>
-                    </div>
-                    <div id="cust-orders-list" class="space-y-3"></div>
-                </div>
-            </section> 
+    function submitRoleLogin() {
+      if (!pendingRole) return;
+      const name = document.getElementById('auth-name').value.trim() || ROLE_META[pendingRole].label;
+      const phone = document.getElementById('auth-phone').value.trim() || '0600000000';
+      session = { role: pendingRole, name, phone };
+      localStorage.setItem('souqna_session', JSON.stringify(session));
+      closeRoleAuth();
+      renderApp();
+      showToast(`مرحباً ${name}`);
+    }
 
-            <!-- =============================================================== -->
-            <!-- 2. VENDOR DASHBOARD (صفحة صاحب المحل / البائع)                  -->
-            <!-- =============================================================== -->
-            <section id="view-vendor" class="hidden fade-in space-y-4">
-                <div class="rounded-3xl bg-gradient-to-l from-amber-500 to-orange-600 p-4 text-white shadow-lg shadow-amber-100 flex items-center justify-between">
-                    <div>
-                        <h2 class="font-extrabold text-lg">لوحة صاحب المحل</h2>
-                        <p class="text-xs text-amber-100">استقبل الطلبات وجهزها لليفور</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
-                        <i class="fa-solid fa-store"></i>
-                    </div>
-                </div> 
+    function logoutRole() {
+      session = null;
+      localStorage.removeItem('souqna_session');
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-landing').classList.remove('hidden');
+    }
 
-                <!-- Vendor Stats -->
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
-                        <p class="text-[11px] text-amber-800 font-bold">طلبات جديدة</p>
-                        <p id="vendor-stat-new" class="text-xl font-extrabold text-amber-900 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
-                        <p class="text-[11px] text-emerald-800 font-bold">مبيعات اليوم</p>
-                        <p id="vendor-stat-sales" class="text-sm font-extrabold text-emerald-900 mt-1.5">0 د.م</p>
-                    </div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
-                        <p class="text-[11px] text-slate-600 font-bold">المنتجات</p>
-                        <p id="vendor-stat-products" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
-                    </div>
-                </div> 
+    function updateCartBadge() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
 
-                <!-- Vendor Tabs -->
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
-                    <button id="vendor-tab-orders" onclick="switchVendorTab('orders')" class="py-2.5 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
-                        <i class="fa-solid fa-bell ml-1 text-amber-500"></i> الطلبات الواردة
-                    </button>
-                    <button id="vendor-tab-products" onclick="switchVendorTab('products')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-600 transition">
-                        <i class="fa-solid fa-box-open ml-1"></i> إدارة المنتجات
-                    </button>
-                </div> 
+    function addToCart(id) {
+      const item = PRODUCTS.find(p => p.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      localStorage.setItem('souqna_cart', JSON.stringify(cart));
+      updateCartBadge();
+      showToast(`تمت إضافة ${item.name}`);
+    }
 
-                <div id="vendor-orders-panel" class="space-y-3"></div> 
+    function toggleCart() {
+      const modal = document.getElementById('cart-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        const box = document.getElementById('cart-items');
+        if (!cart.length) {
+          box.innerHTML = '<p class="text-slate-400 text-center py-6">السلة فارغة</p>';
+        } else {
+          box.innerHTML = cart.map(c => `
+            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+              <div>
+                <p class="font-bold text-slate-800">${c.name}</p>
+                <p class="text-xs text-slate-500">${c.qty} × ${c.price} درهم</p>
+              </div>
+              <span class="font-black text-emerald-700">${c.qty * c.price} درهم</span>
+            </div>
+          `).join('');
+        }
+        const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
+        document.getElementById('cart-total').textContent = `${total} درهم`;
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
 
-                <div id="vendor-products-panel" class="hidden space-y-4">
-                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 space-y-3">
-                        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-plus text-emerald-600"></i> إضافة منتج جديد للقائمة
-                        </h3>
-                        <input id="vp-name" type="text" placeholder="اسم المنتج (مثال: مسمن بالزبدة البلدية)" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 outline-none text-sm focus:border-amber-500">
-                        <div class="grid grid-cols-2 gap-2">
-                            <input id="vp-price" type="number" min="1" placeholder="السعر (د.م)" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 outline-none text-sm focus:border-amber-500">
-                            <select id="vp-category" class="w-full px-3 py-2.5 rounded-2xl bg-white border border-slate-200 outline-none text-xs font-bold">
-                                <option value="المسمن والحرشة">المسمن والحرشة</option>
-                                <option value="البقالة">البقالة</option>
-                                <option value="المشويات والوجبات">المشويات والوجبات</option>
-                                <option value="عروض اليوم">عروض اليوم</option>
-                            </select>
-                        </div>
-                        <input id="vp-shop" type="text" placeholder="اسم المحل (مثال: مخبزة سيدي بطاش)" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 outline-none text-sm focus:border-amber-500">
-                        <input id="vp-image" type="url" placeholder="رابط صورة المنتج (اختياري)" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 outline-none text-xs text-left" dir="ltr">
-                        <button onclick="addVendorProduct()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md transition">
-                            <i class="fa-solid fa-plus ml-1"></i> إضافة المنتج للمتجر
-                        </button>
-                    </div>
-                    <div id="vendor-products-list" class="space-y-2.5"></div>
-                </div>
-            </section> 
+    function placeOrder() {
+      if (!cart.length) return showToast('أضف منتجاً أولاً');
+      const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
+      orders.unshift({
+        id: 'SQ-' + Math.floor(1000 + Math.random() * 9000),
+        customer: session?.name || 'زبون',
+        total,
+        status: 'جديد (بانتظار المحل)'
+      });
+      localStorage.setItem('souqna_orders', JSON.stringify(orders));
+      cart = [];
+      localStorage.setItem('souqna_cart', '[]');
+      updateCartBadge();
+      toggleCart();
+      renderApp();
+      showToast('تم إرسال طلبك بنجاح');
+    }
 
-            <!-- =============================================================== -->
-            <!-- 3. DRIVER / LIVREUR DASHBOARD (صفحة السائق / الليفور)           -->
-            <!-- =============================================================== -->
-            <section id="view-driver" class="hidden fade-in space-y-4">
-                <div class="rounded-3xl bg-gradient-to-l from-blue-600 to-indigo-700 p-4 text-white shadow-lg shadow-blue-100 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="font-extrabold text-lg">لوحة السائق (الليفور)</h2>
-                            <p class="text-xs text-blue-100">استلم الطلبات الجاهزة ووصلها للزبائن</p>
-                        </div>
-                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
-                            <i class="fa-solid fa-motorcycle"></i>
-                        </div>
-                    </div>
-                    <div class="bg-white/15 backdrop-blur rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-                        <span id="driver-status-label" class="text-xs font-extrabold flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> متاح للتوصيل الآن
-                        </span>
-                        <button onclick="toggleDriverAvailability()" id="driver-toggle-btn" class="relative w-12 h-6 rounded-full bg-emerald-400 transition-colors p-0.5">
-                            <span id="driver-toggle-knob" class="block w-5 h-5 rounded-full bg-white shadow transform -translate-x-6 transition-transform"></span>
-                        </button>
-                    </div>
-                </div> 
+    function advanceOrder(id) {
+      const flow = ['جديد (بانتظار المحل)', 'قيد التحضير', 'جاهز للاستلام', 'في الطريق مع الليفور', 'تم التسليم'];
+      orders = orders.map(o => {
+        if (o.id !== id) return o;
+        const idx = flow.indexOf(o.status);
+        return { ...o, status: flow[Math.min(idx + 1, flow.length - 1)] };
+      });
+      localStorage.setItem('souqna_orders', JSON.stringify(orders));
+      renderApp();
+      showToast('تم تحديث حالة الطلب');
+    }
 
-                <!-- Driver Stats -->
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
-                        <p class="text-[11px] text-blue-800 font-bold">جاهزة للاستلام</p>
-                        <p id="driver-stat-ready" class="text-xl font-extrabold text-blue-900 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
-                        <p class="text-[11px] text-emerald-800 font-bold">توصيلات مكتملة</p>
-                        <p id="driver-stat-done" class="text-xl font-extrabold text-emerald-900 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center">
-                        <p class="text-[11px] text-indigo-800 font-bold">أرباحي اليوم</p>
-                        <p id="driver-stat-earnings" class="text-sm font-extrabold text-indigo-900 mt-1.5">0 د.م</p>
-                    </div>
-                </div> 
+    function renderApp() {
+      if (!session) return;
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      document.getElementById('app-role-badge').textContent = ROLE_META[session.role].label;
+      document.getElementById('app-user-name').textContent = `${session.name} • ${session.phone}`;
+      updateCartBadge();
 
-                <!-- Driver Tabs -->
-                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
-                    <button id="driver-tab-ready" onclick="switchDriverTab('ready')" class="py-2.5 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
-                        <i class="fa-solid fa-box ml-1 text-blue-600"></i> الطلبات الجاهزة
-                    </button>
-                    <button id="driver-tab-active" onclick="switchDriverTab('active')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-600 transition">
-                        <i class="fa-solid fa-route ml-1 text-emerald-600"></i> توصيلاتي النشطة
-                    </button>
-                </div> 
+      const content = document.getElementById('app-content');
+      const productsHtml = `
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-black text-slate-900">المنتجات المتوفرة في سيدي بطاش</h3>
+          ${PRODUCTS.map(p => `
+            <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white">
+              <div>
+                <p class="font-extrabold text-sm text-slate-900">${p.name}</p>
+                <p class="text-xs text-slate-500">${p.shop} • ${p.price} درهم</p>
+              </div>
+              <button type="button" onclick="addToCart(${p.id})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                أضف
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
 
-                <div id="driver-ready-panel" class="space-y-3"></div>
-                <div id="driver-active-panel" class="hidden space-y-3"></div>
-            </section> 
+      const ordersHtml = `
+        <div class="space-y-2.5">
+          <h3 class="text-sm font-black text-slate-900">الطلبات (${orders.length})</h3>
+          ${orders.length ? orders.map(o => `
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-xs text-slate-900">#${o.id} — ${o.total} درهم</p>
+                <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${o.status}</p>
+              </div>
+              ${session.role !== 'customer' && o.status !== 'تم التسليم' ? `
+                <button type="button" onclick="advanceOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">
+                  تحديث الحالة
+                </button>
+              ` : ''}
+            </div>
+          `).join('') : '<p class="text-xs text-slate-400">لا توجد طلبات بعد.</p>'}
+        </div>
+      `;
 
-        </main>
-    </div> 
+      content.innerHTML = productsHtml + ordersHtml;
+    }
 
-    <!-- ======================== CART MODAL (CUSTOMER) ======================== -->
-    <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-end justify-center">
-        <div class="bg-white w-full max-w-md rounded-t-3xl max-h-[90vh] flex flex-col shadow-2xl fade-in">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
-                    <i class="fa-solid fa-bag-shopping text-emerald-600"></i> سلة التسوق
-                </h3>
-                <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="p-4 overflow-y-auto flex-1 space-y-4">
-                <div id="cart-items-list" class="space-y-2.5"></div>
-                <div id="checkout-form" class="hidden space-y-3 pt-3 border-t border-slate-100">
-                    <h4 class="font-extrabold text-slate-800 text-sm">معلومات التوصيل</h4>
-                    <input id="checkout-name" type="text" placeholder="الاسم الكامل (مثال: محمد العلمي)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none text-sm">
-                    <input id="checkout-phone" type="tel" placeholder="رقم الهاتف (06XXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none text-sm text-left" dir="ltr">
-                    <input id="checkout-address" type="text" placeholder="العنوان / الحي في سيدي بطاش" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-emerald-500 outline-none text-sm">
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between text-xs font-bold text-emerald-800">
-                        <span>طريقة الدفع:</span>
-                        <span><i class="fa-solid fa-money-bill-wave ml-1"></i> الدفع عند الاستلام (COD)</span>
-                    </div>
-                </div>
-            </div>
-            <div id="cart-footer" class="hidden p-4 border-t border-slate-100 space-y-2.5 bg-white">
-                <div class="flex justify-between text-xs text-slate-500 font-bold">
-                    <span>رسوم التوصيل الثابتة</span>
-                    <span>5 د.م</span>
-                </div>
-                <div class="flex justify-between text-base font-extrabold">
-                    <span class="text-slate-800">المجموع النهائي:</span>
-                    <span id="cart-total-price" class="text-emerald-600">0 د.م</span>
-                </div>
-                <button onclick="placeOrder()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-200 transition">
-                    تأكيد الطلب الآن (الدفع عند الاستلام)
-                </button>
-            </div>
-        </div>
-    </div> 
-
-    <!-- ======================== FIREBASE & APP LOGIC ======================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"; 
-
-        // Environment Config
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'souqna-sidi-bettache-v3';
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" }; 
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app); 
-
-        // Strict Firestore Paths
-        const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'products');
-        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders'); 
-
-        // App State
-        const DELIVERY_FEE = 5;
-        let currentUser = null;
-        let currentRole = null;
-        let pendingRole = null;
-        let activeProfile = { name: '', phone: '' };
-        let selectedCategory = 'all';
-        let driverAvailable = true;
-        let allProducts = [];
-        let allOrders = [];
-        let cart = []; 
-
-        const ROLE_META = {
-            customer: {
-                title: "الدخول كزبون",
-                subtitle: "تصفح المنتجات واطلب بكل سهولة",
-                label: "• الزبون",
-                icon: "fa-bag-shopping",
-                colorBg: "bg-emerald-600",
-                iconWrap: "bg-emerald-100 text-emerald-700",
-                btnClass: "bg-emerald-600 hover:bg-emerald-700",
-                labelClass: "text-emerald-600"
-            },
-            vendor: {
-                title: "الدخول كصاحب محل",
-                subtitle: "إدارة الطلبات الواردة وقائمة المنتجات",
-                label: "• صاحب المحل",
-                icon: "fa-store",
-                colorBg: "bg-amber-500",
-                iconWrap: "bg-amber-100 text-amber-700",
-                btnClass: "bg-amber-500 hover:bg-amber-600",
-                labelClass: "text-amber-600"
-            },
-            driver: {
-                title: "الدخول كليفور / سائق",
-                subtitle: "استلام الطلبات الجاهزة وتوصيلها",
-                label: "• الليفور",
-                icon: "fa-motorcycle",
-                colorBg: "bg-blue-600",
-                iconWrap: "bg-blue-100 text-blue-700",
-                btnClass: "bg-blue-600 hover:bg-blue-700",
-                labelClass: "text-blue-600"
-            }
-        }; 
-
-        const SEED_PRODUCTS = [
-            {
-                name: "مسمن بالزبدة البلدية",
-                price: 6,
-                category: "المسمن والحرشة",
-                shop: "مخبزة الأصالة",
-                available: true,
-                image: "https://placehold.co/400x300/f59e0b/ffffff?text=%D9%85%D8%B3%D9%85%D9%86"
-            },
-            {
-                name: "حرشة معمرة بالفرماج",
-                price: 8,
-                category: "المسمن والحرشة",
-                shop: "مخبزة الأصالة",
-                available: true,
-                image: "https://placehold.co/400x300/d97706/ffffff?text=%D8%AD%D8%B1%D8%B4%D8%A9"
-            },
-            {
-                name: "طاكوس ميكس دجاج وكفتة",
-                price: 32,
-                category: "المشويات والوجبات",
-                shop: "سناك سيدي بطاش",
-                available: true,
-                image: "https://placehold.co/400x300/ea580c/ffffff?text=%D8%B7%D8%A7%D9%83%D9%88%D8%B3"
-            },
-            {
-                name: "قطبان كفتة مشوية",
-                price: 45,
-                category: "المشويات والوجبات",
-                shop: "شواية النجاح",
-                available: true,
-                image: "https://placehold.co/400x300/dc2626/ffffff?text=%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA"
-            },
-            {
-                name: "سلة خضر يومية (3 كغ)",
-                price: 25,
-                category: "البقالة",
-                shop: "بقالة الخير",
-                available: true,
-                image: "https://placehold.co/400x300/16a34a/ffffff?text=%D8%AE%D8%B6%D8%B1"
-            },
-            {
-                name: "عرض الفطور: 4 مسمن + 2 حرشة",
-                price: 30,
-                category: "عروض اليوم",
-                shop: "مخبزة الأصالة",
-                available: true,
-                image: "https://placehold.co/400x300/e11d48/ffffff?text=%D8%B9%D8%B1%D8%B6+%D8%A7%D9%84%D9%8A%D9%88%D9%85"
-            }
-        ]; 
-
-        const STATUS_MAP = {
-            pending: { label: "جديد (بانتظار المحل)", color: "bg-amber-100 text-amber-800 border-amber-200", step: 1 },
-            preparing: { label: "قيد التحضير", color: "bg-orange-100 text-orange-800 border-orange-200", step: 2 },
-            ready: { label: "جاهز للاستلام", color: "bg-indigo-100 text-indigo-800 border-indigo-200", step: 3 },
-            on_the_way: { label: "في الطريق مع الليفور", color: "bg-blue-100 text-blue-800 border-blue-200", step: 4 },
-            delivered: { label: "تم التسليم", color: "bg-emerald-100 text-emerald-800 border-emerald-200", step: 5 }
-        }; 
-
-        // Toast Helper
-        window.showToast = function (msg, isError = false) {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            document.getElementById('toast-msg').textContent = msg;
-            toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-3 rounded-2xl shadow-xl text-white text-sm font-bold flex items-center gap-2 transition-all duration-300 max-w-[92%] ${isError ? 'bg-red-600' : 'bg-slate-900'}`;
-            icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-200' : 'fa-solid fa-circle-check text-emerald-400';
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3000);
-        }; 
-
-        // ======================== LANDING & ROLE AUTH ========================
-        window.openRoleAuth = function (role) {
-            pendingRole = role;
-            const meta = ROLE_META[role];
-            document.getElementById('auth-modal-title').textContent = meta.title;
-            document.getElementById('auth-modal-subtitle').textContent = meta.subtitle;
-            document.getElementById('auth-modal-icon').className = `fa-solid ${meta.icon}`;
-            document.getElementById('auth-modal-icon-wrap').className = `w-11 h-11 rounded-2xl flex items-center justify-center text-xl ${meta.iconWrap}`;
-            document.getElementById('auth-confirm-btn').className = `w-full py-3 rounded-2xl text-white font-extrabold text-sm shadow-md transition ${meta.btnClass}`;
-            document.getElementById('role-auth-modal').classList.remove('hidden');
-        }; 
-
-        window.closeRoleAuth = function () {
-            document.getElementById('role-auth-modal').classList.add('hidden');
-            pendingRole = null;
-        }; 
-
-        window.confirmRoleLogin = function () {
-            if (!pendingRole) return;
-            const name = document.getElementById('auth-name').value.trim();
-            const phone = document.getElementById('auth-phone').value.trim();
-            activeProfile = { name, phone };
-            if (pendingRole === 'customer' && name) {
-                document.getElementById('checkout-name').value = name;
+    updateCartBadge();
+    if (session) renderApp();
+  </script>
+</body>
+</html>
