@@ -6,11 +6,12 @@
   <title>سوقنا | Souqna</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <div class="max-w-md mx-auto min-h-screen bg-white shadow-sm flex flex-col">
-    <!-- Landing View -->
+    <!-- Landing -->
     <section id="view-landing" class="p-6 flex-1 flex flex-col justify-between gap-6">
       <div class="space-y-4 text-center pt-4">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-black">S</div>
@@ -19,9 +20,9 @@
       </div>
 
       <div class="space-y-3">
-        <button type="button" onclick="openLogin('customer')" class="w-full p-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 text-white text-right flex items-center justify-between">
+        <button type="button" onclick="openLogin('client')" class="w-full p-4 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-500 text-white text-right flex items-center justify-between">
           <div>
-            <p class="font-black text-base">زبون (Customer)</p>
+            <p class="font-black text-base">زبون (Client)</p>
             <p class="text-xs text-emerald-50">تصفح المحلات المفتوحة واطلب من المنيو</p>
           </div>
           <span class="text-lg">&lt;</span>
@@ -30,7 +31,7 @@
         <button type="button" onclick="openLogin('vendor')" class="w-full p-4 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 text-white text-right flex items-center justify-between">
           <div>
             <p class="font-black text-base">صاحب محل (Vendor)</p>
-            <p class="text-xs text-amber-50">أدر محلك، منيو المنتجات، والطلبيات الواردة</p>
+            <p class="text-xs text-amber-50">دخول آمن بالإيميل وكلمة السر لإدارة المحل والطلبيات</p>
           </div>
           <span class="text-lg">&lt;</span>
         </button>
@@ -38,16 +39,19 @@
         <button type="button" onclick="openLogin('driver')" class="w-full p-4 rounded-2xl bg-gradient-to-l from-blue-600 to-indigo-600 text-white text-right flex items-center justify-between">
           <div>
             <p class="font-black text-base">ليفور / سائق (Driver)</p>
-            <p class="text-xs text-blue-50">استلم الطلبيات الجاهزة ووصّلها للزبناء</p>
+            <p class="text-xs text-blue-50">دخول آمن بالإيميل وكلمة السر لاستلام التوصيل</p>
           </div>
           <span class="text-lg">&lt;</span>
         </button>
       </div>
 
-      <p class="text-center text-xs text-slate-400">سيدي بطاش • بنسليمان • الدار البيضاء</p>
+      <footer class="text-center text-xs text-slate-400 space-y-1">
+        <p>سيدي بطاش • بنسليمان • الدار البيضاء</p>
+        <p>© 2026 سوقنا | Souqna — جميع الحقوق محفوظة</p>
+      </footer>
     </section>
 
-    <!-- App View -->
+    <!-- App -->
     <section id="view-app" class="hidden flex-1 flex flex-col">
       <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
         <div>
@@ -58,10 +62,9 @@
           <button type="button" onclick="toggleCart()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">
             السلة (<span id="cart-count">0</span>)
           </button>
-          <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">خروج</button>
+          <button type="button" onclick="logoutStaff()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">خروج</button>
         </div>
       </header>
-
       <main id="app-content" class="p-4 space-y-4 flex-1"></main>
     </section>
 
@@ -69,16 +72,17 @@
     <div id="login-modal" class="hidden fixed inset-0 z-40 bg-black/40 flex items-end sm:items-center justify-center p-4">
       <div class="w-full max-w-md bg-white rounded-3xl p-5 space-y-3">
         <h2 id="login-title" class="text-base font-black">تسجيل الدخول</h2>
-        <input id="inp-name" type="text" placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        <input id="inp-phone" type="tel" placeholder="رقم الهاتف (مثال: 0684597713)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        <div id="vendor-fields" class="hidden space-y-2">
-          <input id="inp-shop" type="text" placeholder="اسم المحل (مثال: مشويات البطاش)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-          <select id="inp-city" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-            <option value="سيدي بطاش">سيدي بطاش</option>
-            <option value="بنسليمان">بنسليمان</option>
-            <option value="الدار البيضاء">الدار البيضاء</option>
-          </select>
+
+        <div id="client-fields" class="space-y-2">
+          <input id="inp-name" type="text" placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="inp-phone" type="tel" placeholder="رقم الهاتف (مثال: 0684597713)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
         </div>
+
+        <div id="staff-fields" class="hidden space-y-2">
+          <input id="inp-email" type="email" placeholder="البريد الإلكتروني" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="inp-password" type="password" placeholder="كلمة السر" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+
         <div class="flex items-center gap-2 pt-1">
           <button type="button" onclick="submitLogin()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">دخول</button>
           <button type="button" onclick="closeLogin()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">إلغاء</button>
@@ -91,7 +95,10 @@
       <div class="w-full max-w-md bg-white rounded-t-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-black">سلة الطلب</h3>
-          <button type="button" onclick="toggleCart()" class="text-xs font-bold text-slate-500">إغلاق</button>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="clearCart()" class="text-xs font-bold text-rose-600">إفراغ</button>
+            <button type="button" onclick="toggleCart()" class="text-xs font-bold text-slate-500">إغلاق</button>
+          </div>
         </div>
         <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto"></div>
         <div class="flex items-center justify-between border-t pt-3">
@@ -108,30 +115,30 @@
 
   <script>
     const ROLE_META = {
-      customer: { label: 'زبون' },
+      client: { label: 'زبون' },
       vendor: { label: 'صاحب محل' },
       driver: { label: 'ليفور' }
     };
 
     const STORAGE_KEYS = {
       session: 'souqna_session',
-      shops: 'souqna_shops',
+      stores: 'souqna_stores',
       products: 'souqna_products',
       orders: 'souqna_orders',
       cart: 'souqna_cart'
     };
 
-    const DEFAULT_SHOPS = [
-      { id: 'shop-bakery', name: 'مخبزة سيدي بطاش', city: 'سيدي بطاش', isOpen: true },
-      { id: 'shop-grill', name: 'مشويات البطاش', city: 'سيدي بطاش', isOpen: true },
-      { id: 'shop-grocery', name: 'بقالة الحي', city: 'سيدي بطاش', isOpen: true }
+    const DEFAULT_STORES = [
+      { id: 'shop-bakery', name: 'مخبزة سيدي بطاش', city: 'سيدي بطاش', isOpen: true, ownerUid: '' },
+      { id: 'shop-grill', name: 'مشويات البطاش', city: 'سيدي بطاش', isOpen: true, ownerUid: '' },
+      { id: 'shop-grocery', name: 'بقالة الحي', city: 'سيدي بطاش', isOpen: true, ownerUid: '' }
     ];
 
     const DEFAULT_PRODUCTS = [
-      { id: 101, shopId: 'shop-bakery', shop: 'مخبزة سيدي بطاش', city: 'سيدي بطاش', name: 'مسمن بالزبدة والزيت', price: 6, available: true },
-      { id: 102, shopId: 'shop-bakery', shop: 'مخبزة سيدي بطاش', city: 'سيدي بطاش', name: 'حرشة سخونة بالسميدة', price: 5, available: true },
-      { id: 103, shopId: 'shop-grill', shop: 'مشويات البطاش', city: 'سيدي بطاش', name: 'وجبة مشويات + خبز', price: 45, available: true },
-      { id: 104, shopId: 'shop-grocery', shop: 'بقالة الحي', city: 'سيدي بطاش', name: 'قفة بقالة أساسية', price: 60, available: true }
+      { id: 'p-101', shopId: 'shop-bakery', shop: 'مخبزة سيدي بطاش', city: 'سيدي بطاش', name: 'مسمن بالزبدة والزيت', price: 6, available: true },
+      { id: 'p-102', shopId: 'shop-bakery', shop: 'مخبزة سيدي بطاش', city: 'سيدي بطاش', name: 'حرشة سخونة بالسميدة', price: 5, available: true },
+      { id: 'p-103', shopId: 'shop-grill', shop: 'مشويات البطاش', city: 'سيدي بطاش', name: 'وجبة مشويات + خبز', price: 45, available: true },
+      { id: 'p-104', shopId: 'shop-grocery', shop: 'بقالة الحي', city: 'سيدي بطاش', name: 'قفة بقالة أساسية', price: 60, available: true }
     ];
 
     // بدّل هاد القيم بمعلومات مشروعك من Firebase Console -> Project settings
@@ -146,62 +153,96 @@
 
     const useFirestore = !firebaseConfig.apiKey.startsWith('YOUR_');
     let db = null;
+    let auth = null;
     if (useFirestore) {
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
+      auth = firebase.auth();
     }
 
-    let pendingRole = 'customer';
+    let pendingRole = 'client';
     let session = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null');
-    let shopsList = JSON.parse(localStorage.getItem(STORAGE_KEYS.shops) || 'null') || DEFAULT_SHOPS;
+    let storesList = JSON.parse(localStorage.getItem(STORAGE_KEYS.stores) || 'null') || DEFAULT_STORES;
     let productsList = JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || 'null') || DEFAULT_PRODUCTS;
     let orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || '[]');
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || '[]');
     let selectedShopId = null;
     let selectedCity = 'سيدي بطاش';
 
+    let unsubStores = null;
+    let unsubProducts = null;
+    let unsubOrders = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
     function saveLocalState() {
-      localStorage.setItem(STORAGE_KEYS.shops, JSON.stringify(shopsList));
+      localStorage.setItem(STORAGE_KEYS.stores, JSON.stringify(storesList));
       localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(productsList));
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
       localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
     }
 
+    function stopSync() {
+      if (unsubStores) unsubStores();
+      if (unsubProducts) unsubProducts();
+      if (unsubOrders) unsubOrders();
+      unsubStores = unsubProducts = unsubOrders = null;
+    }
+
     function startSync() {
+      stopSync();
       if (!useFirestore || !db) return;
-      db.collection('shops').onSnapshot(snap => {
+
+      unsubStores = db.collection('stores').onSnapshot(snap => {
         if (!snap.empty) {
-          shopsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          storesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           saveLocalState();
           if (session) renderApp();
         }
-      });
-      db.collection('products').onSnapshot(snap => {
+      }, () => {});
+
+      unsubProducts = db.collection('products').onSnapshot(snap => {
         if (!snap.empty) {
           productsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           saveLocalState();
           if (session) renderApp();
         }
-      });
-      db.collection('orders').orderBy('createdAt', 'desc').onSnapshot(snap => {
+      }, () => {});
+
+      if (!session || !session.uid) return;
+
+      let ordersQuery = db.collection('orders');
+      if (session.role === 'client') {
+        ordersQuery = ordersQuery.where('clientId', '==', session.uid);
+      } else if (session.role === 'vendor') {
+        ordersQuery = ordersQuery.where('storeOwnerUid', '==', session.uid);
+      } else if (session.role === 'driver') {
+        ordersQuery = ordersQuery.where('status', 'in', ['ready', 'picked_up', 'on_the_way']);
+      }
+
+      unsubOrders = ordersQuery.onSnapshot(snap => {
         orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocalState();
         if (session) renderApp();
-      });
+      }, () => {});
     }
 
     function openLogin(role) {
       pendingRole = role;
       document.getElementById('login-title').textContent = `تسجيل الدخول — ${ROLE_META[role].label}`;
-      document.getElementById('vendor-fields').classList.toggle('hidden', role !== 'vendor');
+      const isStaff = role === 'vendor' || role === 'driver';
+      document.getElementById('client-fields').classList.toggle('hidden', isStaff);
+      document.getElementById('staff-fields').classList.toggle('hidden', !isStaff);
       document.getElementById('login-modal').classList.remove('hidden');
     }
 
@@ -209,40 +250,83 @@
       document.getElementById('login-modal').classList.add('hidden');
     }
 
+    async function ensureCustomerAuth() {
+      if (!useFirestore || !auth) return { uid: 'local-client' };
+      if (!auth.currentUser) {
+        const cred = await auth.signInAnonymously();
+        return cred.user;
+      }
+      return auth.currentUser;
+    }
+
     async function submitLogin() {
+      if (pendingRole === 'vendor' || pendingRole === 'driver') {
+        const email = (document.getElementById('inp-email').value || '').trim();
+        const password = (document.getElementById('inp-password').value || '').trim();
+        if (!email || !password) {
+          showToast('دخل البريد الإلكتروني وكلمة السر');
+          return;
+        }
+        if (!useFirestore || !auth || !db) {
+          showToast('فعّل firebaseConfig أولاً');
+          return;
+        }
+        try {
+          const cred = await auth.signInWithEmailAndPassword(email, password);
+          const uid = cred.user.uid;
+          const userDoc = await db.collection('users').doc(uid).get();
+          if (!userDoc.exists) {
+            await auth.signOut();
+            showToast('الحساب غير مفعّل في users');
+            return;
+          }
+          const profile = userDoc.data();
+          if (profile.role !== pendingRole) {
+            await auth.signOut();
+            showToast('هذا الحساب غير مخصص لهذا الدور');
+            return;
+          }
+          session = {
+            uid,
+            role: profile.role,
+            shopId: profile.shopId || null,
+            name: profile.name || email,
+            phone: profile.phone || ''
+          };
+          localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+          closeLogin();
+          startSync();
+          renderApp();
+          showToast('تم تسجيل الدخول بنجاح');
+        } catch (err) {
+          showToast('خطأ في البريد الإلكتروني أو كلمة السر');
+        }
+        return;
+      }
+
       const name = (document.getElementById('inp-name').value || '').trim();
       const phone = (document.getElementById('inp-phone').value || '').trim();
       if (!name || !phone) {
         showToast('دخل الاسم ورقم الهاتف');
         return;
       }
-
-      const shopName = (document.getElementById('inp-shop').value || '').trim() || `محل ${name}`;
-      const city = document.getElementById('inp-city').value || 'سيدي بطاش';
-
-      session = { role: pendingRole, name, phone, shopName, city };
-      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
-
-      if (pendingRole === 'vendor') {
-        let shop = shopsList.find(s => s.ownerPhone === phone || s.name === shopName);
-        if (!shop) {
-          const shopData = { name: shopName, city, ownerPhone: phone, isOpen: true };
-          if (useFirestore && db) {
-            const ref = await db.collection('shops').add(shopData);
-            shop = { id: ref.id, ...shopData };
-          } else {
-            shop = { id: 'shop-' + Date.now(), ...shopData };
-            shopsList.push(shop);
-            saveLocalState();
-          }
-        }
+      try {
+        const user = await ensureCustomerAuth();
+        session = { uid: user.uid, role: 'client', name, phone };
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+        closeLogin();
+        startSync();
+        renderApp();
+      } catch (err) {
+        showToast('تعذر تسجيل دخول الزبون (فعّل Anonymous في Auth)');
       }
-
-      closeLogin();
-      renderApp();
     }
 
-    function logout() {
+    async function logoutStaff() {
+      stopSync();
+      if (useFirestore && auth && auth.currentUser) {
+        try { await auth.signOut(); } catch (e) {}
+      }
       session = null;
       selectedShopId = null;
       localStorage.removeItem(STORAGE_KEYS.session);
@@ -251,27 +335,15 @@
     }
 
     function getCurrentVendorShop() {
-      let shop = shopsList.find(s => s.ownerPhone === session?.phone || s.name === session?.shopName);
-      if (!shop) {
-        shop = {
-          id: 'shop-' + Date.now(),
-          name: session?.shopName || 'محل سيدي بطاش',
-          city: session?.city || 'سيدي بطاش',
-          ownerPhone: session?.phone || '',
-          isOpen: true
-        };
-        shopsList.push(shop);
-        saveLocalState();
-      }
-      return shop;
+      return storesList.find(s => s.ownerUid === session?.uid || String(s.id) === String(session?.shopId)) || storesList[0];
     }
 
     async function toggleShopOpen(shopId, currentOpen) {
       const nextOpen = !currentOpen;
       if (useFirestore && db) {
-        await db.collection('shops').doc(shopId).update({ isOpen: nextOpen });
+        await db.collection('stores').doc(String(shopId)).update({ isOpen: nextOpen });
       } else {
-        shopsList = shopsList.map(s => s.id === shopId ? { ...s, isOpen: nextOpen } : s);
+        storesList = storesList.map(s => String(s.id) === String(shopId) ? { ...s, isOpen: nextOpen } : s);
         saveLocalState();
         renderApp();
       }
@@ -293,7 +365,7 @@
       if (useFirestore && db) {
         await db.collection('products').add(item);
       } else {
-        productsList.push({ id: Date.now(), ...item });
+        productsList.push({ id: 'p-' + Date.now(), ...item });
         saveLocalState();
         renderApp();
       }
@@ -306,10 +378,7 @@
       const name = prompt('تعديل اسم المنتج:', p.name);
       if (!name) return;
       const price = Number(prompt('تعديل الثمن بالدرهم:', p.price));
-      const updated = {
-        name: name.trim(),
-        price: !isNaN(price) && price > 0 ? price : p.price
-      };
+      const updated = { name: name.trim(), price: !isNaN(price) && price > 0 ? price : p.price };
       if (useFirestore && db) {
         await db.collection('products').doc(String(id)).update(updated);
       } else {
@@ -350,7 +419,7 @@
       const p = productsList.find(item => String(item.id) === String(productId));
       if (!p || p.available === false) return;
       if (cart.length && String(cart[0].shopId) !== String(p.shopId)) {
-        alert('السلة فيها منتجات من محل آخر. كمّل الطلبية الأولى أو فرّغ السلة.');
+        showToast('السلة فيها محل آخر، فرّغها أولاً');
         return;
       }
       const existing = cart.find(item => String(item.id) === String(p.id));
@@ -359,6 +428,13 @@
       saveLocalState();
       updateCartBadge();
       showToast(`تمت إضافة ${p.name}`);
+    }
+
+    function clearCart() {
+      cart = [];
+      saveLocalState();
+      updateCartBadge();
+      renderCart();
     }
 
     function updateCartBadge() {
@@ -380,8 +456,8 @@
       box.innerHTML = cart.length ? cart.map(i => `
         <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
           <div>
-            <p class="font-extrabold">${i.name} × ${i.qty}</p>
-            <p class="text-slate-500">${i.shop}</p>
+            <p class="font-extrabold">${escapeHtml(i.name)} × ${i.qty}</p>
+            <p class="text-slate-500">${escapeHtml(i.shop)}</p>
           </div>
           <span class="font-black text-emerald-700">${i.price * i.qty} درهم</span>
         </div>
@@ -390,19 +466,22 @@
 
     async function checkoutOrder() {
       if (!cart.length) return;
-      const shopId = cart[0].shopId;
-      const shopName = cart[0].shop;
+      const user = await ensureCustomerAuth();
+      const shop = storesList.find(s => String(s.id) === String(cart[0].shopId));
+      const storeOwnerUid = shop?.ownerUid || '';
       const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const orderData = {
         code: 'SQ-' + Math.floor(1000 + Math.random() * 9000),
-        shopId,
-        shopName,
+        clientId: user.uid,
+        storeId: cart[0].shopId,
+        storeOwnerUid,
+        shopName: cart[0].shop,
         city: selectedCity,
         customer: session?.name || 'زبون',
         phone: session?.phone || '',
         items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
         total,
-        status: 'جديد (بانتظار المحل)',
+        status: 'pending',
         createdAt: Date.now()
       };
 
@@ -420,17 +499,33 @@
       updateCartBadge();
       toggleCart();
       renderApp();
-      showToast(`تم إرسال الطلب إلى ${shopName}`);
+      showToast('تم إرسال الطلب بنجاح');
+    }
+
+    function statusLabel(st) {
+      const map = {
+        pending: 'جديد (بانتظار المحل)',
+        preparing: 'قيد التحضير',
+        ready: 'جاهز للاستلام',
+        picked_up: 'تم الاستلام من المحل',
+        on_the_way: 'في الطريق مع الليفور',
+        delivered: 'تم التسليم'
+      };
+      return map[st] || st;
     }
 
     async function advanceOrder(orderId, currentStatus) {
-      const flow = ['جديد (بانتظار المحل)', 'قيد التحضير', 'جاهز للاستلام', 'في الطريق مع الليفور', 'تم التسليم'];
+      const flow = ['pending', 'preparing', 'ready', 'picked_up', 'on_the_way', 'delivered'];
       const idx = flow.indexOf(currentStatus);
       const nextStatus = flow[Math.min(idx + 1, flow.length - 1)];
+      const patch = { status: nextStatus };
+      if (session?.role === 'driver' && !patch.driverId) {
+        patch.driverId = session.uid;
+      }
       if (useFirestore && db) {
-        await db.collection('orders').doc(String(orderId)).update({ status: nextStatus });
+        await db.collection('orders').doc(String(orderId)).update(patch);
       } else {
-        orders = orders.map(o => String(o.id) === String(orderId) ? { ...o, status: nextStatus } : o);
+        orders = orders.map(o => String(o.id) === String(orderId) ? { ...o, ...patch } : o);
         saveLocalState();
         renderApp();
       }
@@ -441,24 +536,23 @@
       if (!session) return;
       document.getElementById('view-landing').classList.add('hidden');
       document.getElementById('view-app').classList.remove('hidden');
-      document.getElementById('app-role-badge').textContent = ROLE_META[session.role].label;
-      document.getElementById('app-user-name').textContent = `${session.name} • ${session.phone}`;
+      document.getElementById('app-role-badge').textContent = ROLE_META[session.role]?.label || session.role;
+      document.getElementById('app-user-name').textContent = `${session.name} ${session.phone ? '• ' + session.phone : ''}`;
       updateCartBadge();
 
       const content = document.getElementById('app-content');
 
-      if (session.role === 'customer') {
-        const cities = [...new Set(['سيدي بطاش', 'بنسليمان', 'الدار البيضاء', ...shopsList.map(s => s.city).filter(Boolean)])];
-        const openShops = shopsList.filter(s => s.city === selectedCity && s.isOpen !== false);
-        const currentShop = shopsList.find(s => String(s.id) === String(selectedShopId) && s.isOpen !== false);
-        const myOrders = orders.filter(o => !o.phone || o.phone === session.phone);
+      if (session.role === 'client') {
+        const cities = [...new Set(['سيدي بطاش', 'بنسليمان', 'الدار البيضاء', ...storesList.map(s => s.city).filter(Boolean)])];
+        const openShops = storesList.filter(s => s.city === selectedCity && s.isOpen !== false);
+        const currentShop = storesList.find(s => String(s.id) === String(selectedShopId) && s.isOpen !== false);
 
         const citySelectorHtml = `
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
             ${cities.map(city => `
-              <button type="button" onclick="selectedCity='${city}'; selectedShopId=null; renderApp();"
+              <button type="button" onclick="selectedCity='${escapeHtml(city)}'; selectedShopId=null; renderApp();"
                 class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${city === selectedCity ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">
-                ${city}
+                ${escapeHtml(city)}
               </button>
             `).join('')}
           </div>
@@ -468,15 +562,15 @@
         if (!currentShop) {
           catalogHtml = `
             <div class="space-y-2.5">
-              <h3 class="text-sm font-black">المحلات المفتوحة في ${selectedCity} (${openShops.length})</h3>
+              <h3 class="text-sm font-black">المحلات المفتوحة في ${escapeHtml(selectedCity)} (${openShops.length})</h3>
               ${openShops.length ? openShops.map(shop => {
                 const count = productsList.filter(p => String(p.shopId) === String(shop.id) && p.available !== false).length;
                 return `
-                  <button type="button" onclick="selectedShopId='${shop.id}'; renderApp();"
+                  <button type="button" onclick="selectedShopId='${escapeHtml(shop.id)}'; renderApp();"
                     class="w-full text-right p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3">
                     <div>
-                      <p class="font-extrabold text-sm">${shop.name}</p>
-                      <p class="text-xs text-slate-500">${shop.city} • ${count} منتج متوفر</p>
+                      <p class="font-extrabold text-sm">${escapeHtml(shop.name)}</p>
+                      <p class="text-xs text-slate-500">${escapeHtml(shop.city)} • ${count} منتج متوفر</p>
                     </div>
                     <span class="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold shrink-0">فتح المنيو</span>
                   </button>
@@ -490,18 +584,18 @@
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-black">${currentShop.name}</h3>
-                  <p class="text-xs text-slate-500">منيو المحل • ${currentShop.city}</p>
+                  <h3 class="text-sm font-black">${escapeHtml(currentShop.name)}</h3>
+                  <p class="text-xs text-slate-500">منيو المحل • ${escapeHtml(currentShop.city)}</p>
                 </div>
                 <button type="button" onclick="selectedShopId=null; renderApp();" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">← المحلات</button>
               </div>
               ${shopProducts.length ? shopProducts.map(p => `
                 <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white">
                   <div>
-                    <p class="font-extrabold text-sm">${p.name}</p>
+                    <p class="font-extrabold text-sm">${escapeHtml(p.name)}</p>
                     <p class="text-xs text-slate-500">${p.price} درهم</p>
                   </div>
-                  <button type="button" onclick="addToShopCart('${p.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">أضف</button>
+                  <button type="button" onclick="addToShopCart('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">أضف</button>
                 </div>
               `).join('') : '<p class="text-xs text-slate-400">لا توجد منتجات متوفرة في هذا المحل حالياً.</p>'}
             </div>
@@ -512,12 +606,12 @@
           ${citySelectorHtml}
           ${catalogHtml}
           <div class="space-y-2.5 pt-2">
-            <h3 class="text-sm font-black">طلباتي (${myOrders.length})</h3>
-            ${myOrders.length ? myOrders.map(o => `
+            <h3 class="text-sm font-black">طلباتي (${orders.length})</h3>
+            ${orders.length ? orders.map(o => `
               <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between">
                 <div>
-                  <p class="font-extrabold text-xs">#${o.code || o.id} — ${o.shopName || 'محل'} (${o.total} درهم)</p>
-                  <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${o.status}</p>
+                  <p class="font-extrabold text-xs">#${escapeHtml(o.code || o.id)} — ${escapeHtml(o.shopName || 'محل')} (${o.total} درهم)</p>
+                  <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${escapeHtml(statusLabel(o.status))}</p>
                 </div>
               </div>
             `).join('') : '<p class="text-xs text-slate-400">لا توجد طلبات بعد.</p>'}
@@ -528,30 +622,30 @@
 
       if (session.role === 'vendor') {
         const shop = getCurrentVendorShop();
-        const isOpen = shop.isOpen !== false;
-        const myProducts = productsList.filter(p => String(p.shopId) === String(shop.id));
-        const myOrders = orders.filter(o => String(o.shopId) === String(shop.id));
+        const isOpen = shop?.isOpen !== false;
+        const myProducts = productsList.filter(p => String(p.shopId) === String(shop?.id));
+        const myOrders = orders;
 
         content.innerHTML = `
           <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/50 flex items-center justify-between gap-2">
             <div>
-              <p class="font-extrabold text-sm">${shop.name}</p>
-              <p class="text-xs text-slate-600">${shop.city} • ${isOpen ? 'مفتوح للزبناء' : 'مغلق مؤقتاً'}</p>
+              <p class="font-extrabold text-sm">${escapeHtml(shop?.name || 'محلي')}</p>
+              <p class="text-xs text-slate-600">${escapeHtml(shop?.city || '')} • ${isOpen ? 'مفتوح للزبناء' : 'مغلق مؤقتاً'}</p>
             </div>
-            <button type="button" onclick="toggleShopOpen('${shop.id}', ${isOpen})" class="px-3 py-1.5 rounded-xl ${isOpen ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-xs font-bold shrink-0">
+            <button type="button" onclick="toggleShopOpen('${escapeHtml(shop.id)}', ${isOpen})" class="px-3 py-1.5 rounded-xl ${isOpen ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-xs font-bold shrink-0">
               ${isOpen ? 'إغلاق المحل' : 'فتح المحل'}
             </button>
           </div>
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-black">منيو محلي (${myProducts.length})</h3>
-            <button type="button" onclick="addProductForShop('${shop.id}', '${shop.name.replace(/'/g, "\\'")}', '${shop.city.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ منتج جديد</button>
+            <button type="button" onclick="addProductForShop('${escapeHtml(shop.id)}', '${escapeHtml(shop.name)}', '${escapeHtml(shop.city)}')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ منتج جديد</button>
           </div>
           <div class="space-y-2.5">
             ${myProducts.length ? myProducts.map(p => `
               <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <p class="font-extrabold text-sm">${p.name}</p>
+                    <p class="font-extrabold text-sm">${escapeHtml(p.name)}</p>
                     <p class="text-xs text-slate-500">${p.price} درهم</p>
                   </div>
                   <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${p.available === false ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
@@ -559,9 +653,9 @@
                   </span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="editProductQuick('${p.id}')" class="flex-1 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">تعديل</button>
-                  <button type="button" onclick="toggleProductAvailability('${p.id}')" class="flex-1 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">${p.available === false ? 'تفعيل' : 'إيقاف'}</button>
-                  <button type="button" onclick="deleteProductQuick('${p.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">حذف</button>
+                  <button type="button" onclick="editProductQuick('${escapeHtml(p.id)}')" class="flex-1 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">تعديل</button>
+                  <button type="button" onclick="toggleProductAvailability('${escapeHtml(p.id)}')" class="flex-1 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">${p.available === false ? 'تفعيل' : 'إيقاف'}</button>
+                  <button type="button" onclick="deleteProductQuick('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">حذف</button>
                 </div>
               </div>
             `).join('') : '<p class="text-xs text-slate-400">مازال ما ضفتي حتى منتج فمحلك.</p>'}
@@ -571,10 +665,10 @@
             ${myOrders.length ? myOrders.map(o => `
               <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/40 flex items-center justify-between gap-2">
                 <div>
-                  <p class="font-extrabold text-xs">#${o.code || o.id} — ${o.customer} (${o.total} درهم)</p>
-                  <p class="text-[11px] text-amber-700 font-bold mt-0.5">${o.status}</p>
+                  <p class="font-extrabold text-xs">#${escapeHtml(o.code || o.id)} — ${escapeHtml(o.customer || 'زبون')} (${o.total} درهم)</p>
+                  <p class="text-[11px] text-amber-700 font-bold mt-0.5">${escapeHtml(statusLabel(o.status))}</p>
                 </div>
-                ${o.status !== 'تم التسليم' ? `<button type="button" onclick="advanceOrder('${o.id}', '${o.status.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">تحديث الحالة</button>` : ''}
+                ${o.status !== 'delivered' ? `<button type="button" onclick="advanceOrder('${escapeHtml(o.id)}', '${escapeHtml(o.status)}')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">تحديث الحالة</button>` : ''}
               </div>
             `).join('') : '<p class="text-xs text-slate-400">لا توجد طلبيات لمحلك حالياً.</p>'}
           </div>
@@ -588,10 +682,10 @@
           ${orders.length ? orders.map(o => `
             <div class="p-3.5 rounded-2xl border border-blue-200 bg-blue-50/40 flex items-center justify-between gap-2">
               <div>
-                <p class="font-extrabold text-xs">#${o.code || o.id} — ${o.shopName || 'محل'} (${o.total} درهم)</p>
-                <p class="text-[11px] text-blue-700 font-bold mt-0.5">${o.status}</p>
+                <p class="font-extrabold text-xs">#${escapeHtml(o.code || o.id)} — ${escapeHtml(o.shopName || 'محل')} (${o.total} درهم)</p>
+                <p class="text-[11px] text-blue-700 font-bold mt-0.5">${escapeHtml(statusLabel(o.status))}</p>
               </div>
-              ${o.status !== 'تم التسليم' ? `<button type="button" onclick="advanceOrder('${o.id}', '${o.status.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shrink-0">تحديث الحالة</button>` : ''}
+              ${o.status !== 'delivered' ? `<button type="button" onclick="advanceOrder('${escapeHtml(o.id)}', '${escapeHtml(o.status)}')" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shrink-0">تحديث الحالة</button>` : ''}
             </div>
           `).join('') : '<p class="text-xs text-slate-400">لا توجد توصيلات متاحة حالياً.</p>'}
         </div>
