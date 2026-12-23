@@ -314,6 +314,16 @@
       showToast('تم تحديث حالة الطلب');
     }
 
+        function addProductQuick() {
+      const name = prompt('اسم المنتج (مثال: بطبوط معمر):');
+      if (!name) return;
+      const shop = prompt('اسم المحل:') || 'محل سيدي بطاش';
+      const price = Number(prompt('الثمن بالدرهم:') || 10);
+      PRODUCTS.push({ id: Date.now(), name: name.trim(), shop: shop.trim(), price: isNaN(price) ? 10 : price });
+      renderApp();
+      showToast('تمت إضافة المنتج');
+    }
+
     function renderApp() {
       if (!session) return;
       document.getElementById('view-landing').classList.add('hidden');
@@ -323,44 +333,73 @@
       updateCartBadge();
 
       const content = document.getElementById('app-content');
-      const productsHtml = `
-        <div class="space-y-2.5">
-          <h3 class="text-sm font-black text-slate-900">المنتجات المتوفرة في سيدي بطاش</h3>
-          ${PRODUCTS.map(p => `
-            <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white">
-              <div>
-                <p class="font-extrabold text-sm text-slate-900">${p.name}</p>
-                <p class="text-xs text-slate-500">${p.shop} • ${p.price} درهم</p>
-              </div>
-              <button type="button" onclick="addToCart(${p.id})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-                أضف
-              </button>
-            </div>
-          `).join('')}
-        </div>
-      `;
 
-      const ordersHtml = `
+      if (session.role === 'customer') {
+        content.innerHTML = `
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-black text-slate-900">المنتجات المتوفرة في سيدي بطاش</h3>
+            ${PRODUCTS.map(p => `
+              <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white">
+                <div>
+                  <p class="font-extrabold text-sm text-slate-900">${p.name}</p>
+                  <p class="text-xs text-slate-500">${p.shop} • ${p.price} درهم</p>
+                </div>
+                <button type="button" onclick="addToCart(${p.id})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">أضف</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-black text-slate-900">طلباتي (${orders.length})</h3>
+            ${orders.length ? orders.map(o => `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">#${o.id} — ${o.total} درهم</p>
+                  <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${o.status}</p>
+                </div>
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400">لا توجد طلبات بعد.</p>'}
+          </div>
+        `;
+        return;
+      }
+
+      if (session.role === 'vendor') {
+        content.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-slate-900">لوحة صاحب المحل</h3>
+            <button type="button" onclick="addProductQuick()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ منتج جديد</button>
+          </div>
+          <div class="space-y-2.5">
+            ${orders.length ? orders.map(o => `
+              <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/40 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-extrabold text-xs text-slate-900">#${o.id} — ${o.customer} (${o.total} درهم)</p>
+                  <p class="text-[11px] text-amber-700 font-bold mt-0.5">${o.status}</p>
+                </div>
+                ${o.status !== 'تم التسليم' ? `<button type="button" onclick="advanceOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">تحديث الحالة</button>` : ''}
+              </div>
+            `).join('') : '<p class="text-xs text-slate-400">لا توجد طلبات واردة حالياً.</p>'}
+          </div>
+        `;
+        return;
+      }
+
+      content.innerHTML = `
         <div class="space-y-2.5">
-          <h3 class="text-sm font-black text-slate-900">الطلبات (${orders.length})</h3>
+          <h3 class="text-sm font-black text-slate-900">مهام التوصيل (الليفور)</h3>
           ${orders.length ? orders.map(o => `
-            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <div class="p-3.5 rounded-2xl border border-blue-200 bg-blue-50/40 flex items-center justify-between gap-2">
               <div>
                 <p class="font-extrabold text-xs text-slate-900">#${o.id} — ${o.total} درهم</p>
-                <p class="text-[11px] text-emerald-700 font-bold mt-0.5">${o.status}</p>
+                <p class="text-[11px] text-blue-700 font-bold mt-0.5">${o.status}</p>
               </div>
-              ${session.role !== 'customer' && o.status !== 'تم التسليم' ? `
-                <button type="button" onclick="advanceOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">
-                  تحديث الحالة
-                </button>
-              ` : ''}
+              ${o.status !== 'تم التسليم' ? `<button type="button" onclick="advanceOrder('${o.id}')" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shrink-0">تحديث الحالة</button>` : ''}
             </div>
-          `).join('') : '<p class="text-xs text-slate-400">لا توجد طلبات بعد.</p>'}
+          `).join('') : '<p class="text-xs text-slate-400">لا توجد توصيلات متاحة حالياً.</p>'}
         </div>
       `;
-
-      content.innerHTML = productsHtml + ordersHtml;
     }
+
 
     updateCartBadge();
     if (session) renderApp();
