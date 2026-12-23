@@ -314,14 +314,64 @@
       showToast('تم تحديث حالة الطلب');
     }
 
-        function addProductQuick() {
+            function loadProducts() {
+      const saved = JSON.parse(localStorage.getItem('souqna_products') || 'null');
+      return Array.isArray(saved) && saved.length ? saved : PRODUCTS;
+    }
+
+    let productsList = loadProducts();
+
+    function saveProducts() {
+      localStorage.setItem('souqna_products', JSON.stringify(productsList));
+    }
+
+    function addProductQuick() {
       const name = prompt('اسم المنتج (مثال: بطبوط معمر):');
       if (!name) return;
       const shop = prompt('اسم المحل:') || 'محل سيدي بطاش';
       const price = Number(prompt('الثمن بالدرهم:') || 10);
-      PRODUCTS.push({ id: Date.now(), name: name.trim(), shop: shop.trim(), price: isNaN(price) ? 10 : price });
+      productsList.push({
+        id: Date.now(),
+        name: name.trim(),
+        shop: shop.trim(),
+        price: isNaN(price) || price <= 0 ? 10 : price,
+        available: true
+      });
+      saveProducts();
       renderApp();
       showToast('تمت إضافة المنتج');
+    }
+
+    function editProductQuick(id) {
+      const p = productsList.find(item => item.id === id);
+      if (!p) return;
+      const name = prompt('تعديل اسم المنتج:', p.name);
+      if (!name) return;
+      const shop = prompt('تعديل اسم المحل:', p.shop) || p.shop;
+      const price = Number(prompt('تعديل الثمن بالدرهم:', p.price));
+      p.name = name.trim();
+      p.shop = shop.trim();
+      if (!isNaN(price) && price > 0) p.price = price;
+      saveProducts();
+      renderApp();
+      showToast('تم تحديث المنتج');
+    }
+
+    function toggleProductAvailability(id) {
+      const p = productsList.find(item => item.id === id);
+      if (!p) return;
+      p.available = p.available === false ? true : false;
+      saveProducts();
+      renderApp();
+      showToast(p.available ? 'المنتج متوفر الآن' : 'تم إيقاف المنتج مؤقتاً');
+    }
+
+    function deleteProductQuick(id) {
+      if (!confirm('واش متأكد بغيتي تحذف هاد المنتج؟')) return;
+      productsList = productsList.filter(item => item.id !== id);
+      saveProducts();
+      renderApp();
+      showToast('تم حذف المنتج');
     }
 
     function renderApp() {
@@ -335,10 +385,11 @@
       const content = document.getElementById('app-content');
 
       if (session.role === 'customer') {
+        const availableProducts = productsList.filter(p => p.available !== false);
         content.innerHTML = `
           <div class="space-y-2.5">
             <h3 class="text-sm font-black text-slate-900">المنتجات المتوفرة في سيدي بطاش</h3>
-            ${PRODUCTS.map(p => `
+            ${availableProducts.map(p => `
               <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white">
                 <div>
                   <p class="font-extrabold text-sm text-slate-900">${p.name}</p>
@@ -366,10 +417,31 @@
       if (session.role === 'vendor') {
         content.innerHTML = `
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-black text-slate-900">لوحة صاحب المحل</h3>
+            <h3 class="text-sm font-black text-slate-900">منيو المحل (${productsList.length})</h3>
             <button type="button" onclick="addProductQuick()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ منتج جديد</button>
           </div>
           <div class="space-y-2.5">
+            ${productsList.map(p => `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-sm text-slate-900">${p.name}</p>
+                    <p class="text-xs text-slate-500">${p.shop} • ${p.price} درهم</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${p.available === false ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+                    ${p.available === false ? 'متوقف' : 'متوفر'}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="editProductQuick(${p.id})" class="flex-1 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">تعديل</button>
+                  <button type="button" onclick="toggleProductAvailability(${p.id})" class="flex-1 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">${p.available === false ? 'تفعيل' : 'إيقاف'}</button>
+                  <button type="button" onclick="deleteProductQuick(${p.id})" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="space-y-2.5 pt-2">
+            <h3 class="text-sm font-black text-slate-900">الطلبات الواردة (${orders.length})</h3>
             ${orders.length ? orders.map(o => `
               <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/40 flex items-center justify-between gap-2">
                 <div>
@@ -399,7 +471,6 @@
         </div>
       `;
     }
-
 
     updateCartBadge();
     if (session) renderApp();
