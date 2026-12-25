@@ -9,28 +9,27 @@
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f5f5f5}
 .page{display:none;padding:20px;max-width:500px;margin:auto}.active{display:block}
-h1{text-align:center;color:#0a8a4a}button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;background:#0a8a4a;color:#fff;font-size:18px;cursor:pointer}
+h1{text-align:center;color:#0a8a4a}button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:14px;background:#0a8a4a;color:#fff;font-size:17px;cursor:pointer}
 .btn2{background:#222}.btn3{background:#ff7a00}.reject{background:#d32f2f}.accept{background:#0a8a4a}
-input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-.card{background:#fff;padding:15px;margin:10px 0;border-radius:15px;box-shadow:0 2px 8px #0001}
-#map{height:260px;border-radius:15px;margin:10px 0}.open{color:green;font-weight:bold}
+input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:12px;font-size:16px;background:#fff}
+.card{background:#fff;padding:15px;margin:10px 0;border-radius:15px;box-shadow:0 2px 8px #0001;line-height:1.7}
+#map{height:250px;border-radius:15px;margin:10px 0}.open{color:green;font-weight:bold}
 </style>
 </head>
 <body>
 
-<!-- الصفحة اللولة -->
+<!-- 1) الصفحة اللولة -->
 <div id="home" class="page active">
-  <h1>🛒 سوقنا</h1>
-  <p style="text-align:center">شنو نتا؟</p>
+  <h1>🛒 سوقنا</h1><p style="text-align:center">شنو نتا؟</p>
   <button onclick="show('clientLogin')">👤 كليان</button>
   <button class="btn2" onclick="show('shopLogin')">🏪 صاحب محل</button>
   <button class="btn3" onclick="show('driverLogin')">🛵 ليفرور</button>
 </div>
 
-<!-- تسجيل الكليان: غير النمرة -->
+<!-- 2) الكليان: تسجيل غير بالنمرة -->
 <div id="clientLogin" class="page">
-  <h1>كليان</h1>
-  <input id="clientPhone" placeholder="نمرة التيليفون 06...">
+  <h1>👤 كليان</h1>
+  <input id="clientPhone" type="tel" placeholder="نمرة التيليفون 06...">
   <select id="clientCity"><option>تطوان</option><option>طنجة</option><option>الدار البيضاء</option><option>الرباط</option></select>
   <button onclick="loginClient()">دخول</button>
   <button class="btn2" onclick="show('home')">رجوع</button>
@@ -39,100 +38,163 @@ input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-r
 <div id="clientHome" class="page">
   <h1>المحلات الحالين في مدينتك</h1>
   <div id="map"></div>
+  <label><b>💳 طريقة الدفع:</b></label>
+  <select id="payment">
+    <option>💵 كاش عند الاستلام</option>
+    <option>🟠 Cash Plus</option>
+    <option>🔵 CIH Bank</option>
+    <option>🟡 البريد بنك</option>
+    <option>🅿️ PayPal</option>
+  </select>
   <div id="shops"></div>
-  <div id="cart"></div>
+  <h3>📦 الطلبات ديالي</h3><div id="myOrders"></div>
+  <button class="btn2" onclick="show('home')">خروج</button>
 </div>
 
-<!-- صاحب محل -->
+<!-- 3) صاحب المحل: السمية + النمرة -->
 <div id="shopLogin" class="page">
-  <h1>صاحب محل</h1>
+  <h1>🏪 صاحب محل</h1>
   <input id="shopName" placeholder="سمية المحل">
-  <input id="shopPhone" placeholder="نمرة التيليفون">
+  <input id="shopPhone" type="tel" placeholder="نمرة التيليفون">
   <select id="shopCity"><option>تطوان</option><option>طنجة</option><option>الدار البيضاء</option><option>الرباط</option></select>
-  <button onclick="show('shopHome');renderShop()">دخول</button>
+  <button onclick="loginShop()">دخول</button>
   <button class="btn2" onclick="show('home')">رجوع</button>
 </div>
 
 <div id="shopHome" class="page">
   <h1>تحكم في المحل</h1>
-  <div class="card">💰 المحفظة: <b id="wallet">0 درهم</b><br>عدد الكوموندات: <b id="ordersCount">0</b></div>
+  <div class="card">💰 المحفظة: <b id="wallet">0 درهم</b><br>📦 عدد الكوموندات المقبولة: <b id="ordersCount">0</b></div>
   <div class="card">
     <label>المحل حال دابا؟</label>
     <select id="isOpen"><option value="1">حال 🟢</option><option value="0">ساد 🔴</option></select>
     <input id="productName" placeholder="سمية المنتج مثلا: خبز">
     <input id="productPrice" type="number" placeholder="الثمن بالدرهم">
-    <button onclick="addProduct()">زيد منتج</button>
+    <button onclick="addProduct()">زيد منتج للمحل اللول</button>
   </div>
-  <h3>الطلبات اللي جاوك</h3><div id="shopOrders"></div>
+  <h3>📥 الطلبات اللي جاوك</h3><div id="shopOrders"></div>
+  <button class="btn2" onclick="show('home')">خروج</button>
 </div>
 
-<!-- ليفرور -->
+<!-- 4) الليفرور: السمية + النمرة -->
 <div id="driverLogin" class="page">
-  <h1>ليفرور</h1>
+  <h1>🛵 ليفرور</h1>
   <input id="driverName" placeholder="سميتك">
-  <input id="driverPhone" placeholder="نمرة التيليفون">
-  <button onclick="show('driverHome');renderDriver()">دخول</button>
+  <input id="driverPhone" type="tel" placeholder="نمرة التيليفون">
+  <button onclick="loginDriver()">دخول</button>
   <button class="btn2" onclick="show('home')">رجوع</button>
 </div>
 
 <div id="driverHome" class="page">
   <h1>طلبات التوصيل</h1>
   <div id="driverOrders"></div>
+  <button class="btn2" onclick="show('home')">خروج</button>
 </div>
 
 <script>
-// بيانات تجريبية - من بعد تربطها بـ Firebase
 let shopsData=[
  {id:1,name:"حانوت النور",city:"تطوان",open:true,lat:35.57,lng:-5.36,products:[{name:"خبز",price:2},{name:"حليب",price:7}]},
- {id:2,name:"سوبير البركة",city:"تطوان",open:true,lat:35.58,lng:-5.37,products:[{name:"بيض 12",price:18}]},
- {id:3,name:"حانوت ساد",city:"تطوان",open:false,lat:35.56,lng:-5.35,products:[]},
+ {id:2,name:"سوبير البركة",city:"تطوان",open:true,lat:35.58,lng:-5.37,products:[{name:"بيض 12",price:18},{name:"زيت",price:25}]},
+ {id:3,name:"حانوت ساد",city:"تطوان",open:false,lat:35.56,lng:-5.35,products:[{name:"سكر",price:6}]},
  {id:4,name:"مارشي طنجة",city:"طنجة",open:true,lat:35.78,lng:-5.81,products:[{name:"سكر",price:6}]}
 ];
-let drivers=[{name:"يوسف",dist:0.5},{name:"عمر",dist:1.2},{name:"سفيان",dist:2}];
-let orders=JSON.parse(localStorage.getItem("orders")||"[]");
-let wallet=+localStorage.getItem("wallet")||0, currentDriver=0;
+let drivers=[{name:"يوسف",dist:"0.5 كم"},{name:"عمر",dist:"1.2 كم"},{name:"سفيان",dist:"2 كم"}];
+let orders=JSON.parse(localStorage.getItem("souqna_orders")||"[]");
+let wallet=+localStorage.getItem("souqna_wallet")||0;
+let map=null;
 
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
-function save(){localStorage.setItem("orders",JSON.stringify(orders));localStorage.setItem("wallet",wallet)}
+function save(){localStorage.setItem("souqna_orders",JSON.stringify(orders));localStorage.setItem("souqna_wallet",wallet)}
+function statusText(s){return {pending:"⏳ كيتسنى صاحب المحل",accepted:"✅ قبلو المحل، كيتسنى الليفرور",delivering:"🛵 الليفرور في الطريق",rejected:"❌ رفضو المحل",noDriver:"❌ ما لقينا حتى ليفرور"}[s]||s}
 
+/* الكليان */
 function loginClient(){
- if(!clientPhone.value) return alert("دخل النمرة");
- show('clientHome'); renderShops(); initMap();
+ if(!clientPhone.value.trim())return alert("دخل نمرة التيليفون");
+ show('clientHome');renderShops();renderMyOrders();initMap();
 }
 function initMap(){
- let m=L.map('map').setView([35.57,-5.36],13);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
- shopsData.filter(s=>s.open).forEach(s=>L.marker([s.lat,s.lng]).addTo(m).bindPopup(s.name));
+ if(map){map.invalidateSize();return}
+ map=L.map('map').setView([35.57,-5.36],13);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+ shopsData.filter(s=>s.open).forEach(s=>L.marker([s.lat,s.lng]).addTo(map).bindPopup(s.name));
 }
 function renderShops(){
  let city=clientCity.value;
  shops.innerHTML=shopsData.filter(s=>s.city==city&&s.open).map(s=>`
   <div class="card"><b>${s.name}</b> <span class="open">حال 🟢</span>
-  ${s.products.map(p=>`<p>${p.name} - ${p.price} درهم <button onclick="order(${s.id},'${p.name}',${p.price})">طلب</button></p>`).join("")}
-  </div>`).join("")||"ما كاين حتى محل حال في مدينتك";
+  ${s.products.map(p=>`<p>${p.name} - ${p.price} درهم</p><button onclick="order(${s.id},'${p.name}',${p.price})">طلب ${p.name}</button>`).join("")}
+  </div>`).join("")||"<div class='card'>ما كاين حتى محل حال في مدينتك</div>";
 }
 function order(shopId,product,price){
  let shop=shopsData.find(s=>s.id==shopId);
- orders.push({id:Date.now(),shop:shop.name,product,price,client:clientPhone.value,status:"جديد",driver:drivers[0].name});
- wallet+=price; save(); alert("تصايب الطلب ✅ غادي يوصلك الليفرور "+drivers[0].name);
+ orders.push({id:Date.now(),shop:shop.name,product,price,client:clientPhone.value,
+   payment:payment.value,status:"pending",driver:"كيتسنى المحل",driverIndex:0});
+ save();renderMyOrders();
+ alert("تصيفط الطلب ✅\nالدفع: "+payment.value+"\nكنتسناو صاحب المحل يقبل ولا يرفض");
 }
-function addProduct(){alert("تزاد المنتج: "+productName.value+" بـ "+productPrice.value+" درهم")}
+function renderMyOrders(){
+ let mine=orders.filter(o=>o.client==clientPhone.value);
+ myOrders.innerHTML=mine.map(o=>`<div class="card"><b>${o.product}</b> من ${o.shop} - ${o.price} درهم<br>💳 ${o.payment}<br>${statusText(o.status)}<br>🛵 الليفرور: ${o.driver}</div>`).join("")||"<div class='card'>ما طلبتي والو باقي</div>";
+}
+
+/* صاحب المحل */
+function loginShop(){
+ if(!shopName.value.trim()||!shopPhone.value.trim())return alert("دخل السمية والنمرة");
+ show('shopHome');renderShop();
+}
+function addProduct(){
+ if(!productName.value||!productPrice.value)return alert("دخل المنتج والثمن");
+ shopsData[0].products.push({name:productName.value,price:+productPrice.value});
+ shopsData[0].open=isOpen.value=="1";
+ alert("تزاد ✅ "+productName.value+" بـ "+productPrice.value+" درهم");
+}
 function renderShop(){
- walletEl=document.getElementById('wallet'); walletEl.textContent=wallet+" درهم";
- ordersCount.textContent=orders.length;
- shopOrders.innerHTML=orders.map(o=>`<div class="card">${o.product} - ${o.price} درهم<br>الكليان: ${o.client}<br>الحالة: ${o.status} | الليفرور: ${o.driver}</div>`).join("")||"ما كاين حتى طلب";
+ document.getElementById('wallet').textContent=wallet+" درهم";
+ ordersCount.textContent=orders.filter(o=>["accepted","delivering"].includes(o.status)).length;
+ shopOrders.innerHTML=orders.map(o=>`
+  <div class="card"><b>${o.product}</b> - ${o.price} درهم<br>
+  🏪 ${o.shop}<br>📞 الكليان: ${o.client}<br>💳 الدفع: <b>${o.payment}</b><br>
+  ${statusText(o.status)}
+  ${o.status=="pending"?`
+    <button class="accept" onclick="shopAccept(${o.id})">✅ قبل الطلبية</button>
+    <button class="reject" onclick="shopReject(${o.id})">❌ رفض</button>`:""}
+  </div>`).join("")||"<div class='card'>ما كاين حتى طلب</div>";
+}
+function shopAccept(id){
+ let o=orders.find(o=>o.id==id);
+ o.status="accepted";o.driverIndex=0;o.driver=drivers[0].name+" ("+drivers[0].dist+")";
+ wallet+=o.price;save();renderShop();
+ alert("قبلتي ✅ تزادت "+o.price+" درهم في المحفظة\nالطلبية مشات لليفرور: "+o.driver);
+}
+function shopReject(id){
+ if(!confirm("متأكد بغيتي ترفض؟"))return;
+ orders.find(o=>o.id==id).status="rejected";save();renderShop();
+ alert("رفضتي الطلبية ❌ غادي تبان عند الكليان");
+}
+
+/* الليفرور */
+function loginDriver(){
+ if(!driverName.value.trim()||!driverPhone.value.trim())return alert("دخل السمية والنمرة");
+ show('driverHome');renderDriver();
 }
 function renderDriver(){
- driverOrders.innerHTML=orders.filter(o=>o.status=="جديد").map(o=>`
-  <div class="card"><b>طلب جديد 🛵</b><br>${o.shop} -> ${o.product} (${o.price} درهم)<br>الكليان: ${o.client}
-  <button class="accept" onclick="acceptOrder(${o.id})">✅ قبل</button>
-  <button class="reject" onclick="rejectOrder(${o.id})">❌ رفض</button></div>`).join("")||"ما كاين حتى طلب دابا";
+ let list=orders.filter(o=>o.status=="accepted");
+ driverOrders.innerHTML=list.map(o=>`
+  <div class="card"><b>طلب توصيل 🛵</b><br>🏪 ${o.shop} ← 📞 ${o.client}<br>
+  📦 ${o.product} - ${o.price} درهم<br>💳 الدفع: <b>${o.payment}</b><br>
+  الليفرور المعين: ${o.driver}
+  <button class="accept" onclick="driverAccept(${o.id})">✅ قبل</button>
+  <button class="reject" onclick="driverReject(${o.id})">❌ رفض</button></div>`).join("")
+  ||"<div class='card'>ما كاين حتى طلب دابا<br>الطلب كيوصلك غير ملي صاحب المحل يقبلو</div>";
 }
-function acceptOrder(id){orders.find(o=>o.id==id).status="تقبل - في الطريق";save();renderDriver();alert("قبلتي الطلب")}
-function rejectOrder(id){
- let o=orders.find(o=>o.id==id); currentDriver++;
- if(currentDriver>=drivers.length){o.status="ما لقينا حتى ليفرور";alert("ما بقى حتى ليفرور قريب")}
- else{o.driver=drivers[currentDriver].name;alert("ترفض ❌ تحول أوتوماتيك لليفرور القريب: "+o.driver)}
+function driverAccept(id){
+ orders.find(o=>o.id==id).status="delivering";save();renderDriver();
+ alert("قبلتي ✅ سير جيب الطلبية من المحل");
+}
+function driverReject(id){
+ let o=orders.find(o=>o.id==id);o.driverIndex++;
+ if(o.driverIndex>=drivers.length){o.status="noDriver";o.driver="حتى واحد";alert("رفضتي ❌ وما بقى حتى ليفرور قريب")}
+ else{o.driver=drivers[o.driverIndex].name+" ("+drivers[o.driverIndex].dist+")";
+      alert("رفضتي ❌ تحول أوتوماتيك لليفرور القريب: "+o.driver)}
  save();renderDriver();
 }
 </script>
