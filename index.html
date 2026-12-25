@@ -76,6 +76,9 @@
         <div id="client-fields" class="space-y-2">
           <input id="inp-name" type="text" placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           <input id="inp-phone" type="tel" placeholder="رقم الهاتف (مثال: 0684597713)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <button type="button" onclick="loginWithGoogle()" class="w-full py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-bold flex items-center justify-center gap-2">
+            <span>تسجيل الدخول بـ Google</span>
+          </button>
         </div>
 
         <div id="staff-fields" class="hidden space-y-2">
@@ -259,6 +262,33 @@
       return auth.currentUser;
     }
 
+    async function loginWithGoogle() {
+      if (!useFirestore || !auth || !db) {
+        showToast('فعّل firebaseConfig أولاً في الكود');
+        return;
+      }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const cred = await auth.signInWithPopup(provider);
+        const user = cred.user;
+        const phone = (document.getElementById('inp-phone').value || '').trim();
+        await db.collection('users').doc(user.uid).set({
+          role: 'client',
+          name: user.displayName || 'زبون',
+          email: user.email || '',
+          phone
+        }, { merge: true });
+        session = { uid: user.uid, role: 'client', name: user.displayName || 'زبون', phone };
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+        closeLogin();
+        startSync();
+        renderApp();
+        showToast('تم الدخول بحساب Google');
+      } catch (err) {
+        showToast('تعذر الدخول بـ Google (تأكد من الدومين و firebaseConfig)');
+      }
+    }
+
     async function submitLogin() {
       if (pendingRole === 'vendor' || pendingRole === 'driver') {
         const email = (document.getElementById('inp-email').value || '').trim();
@@ -307,7 +337,7 @@
       const name = (document.getElementById('inp-name').value || '').trim();
       const phone = (document.getElementById('inp-phone').value || '').trim();
       if (!name || !phone) {
-        showToast('دخل الاسم ورقم الهاتف');
+        showToast('دخل الاسم ورقم الهاتف أو استعمل Google');
         return;
       }
       try {
@@ -318,7 +348,7 @@
         startSync();
         renderApp();
       } catch (err) {
-        showToast('تعذر تسجيل دخول الزبون (فعّل Anonymous في Auth)');
+        showToast('تعذر تسجيل دخول الزبون (فعّل Anonymous أو Google في Auth)');
       }
     }
 
