@@ -1,202 +1,570 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سوقنا</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<title>CityMall - سيتي مول</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f5f5f5}
-.page{display:none;padding:20px;max-width:500px;margin:auto}.active{display:block}
-h1{text-align:center;color:#0a8a4a}button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:14px;background:#0a8a4a;color:#fff;font-size:17px;cursor:pointer}
-.btn2{background:#222}.btn3{background:#ff7a00}.reject{background:#d32f2f}.accept{background:#0a8a4a}
-input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:12px;font-size:16px;background:#fff}
-.card{background:#fff;padding:15px;margin:10px 0;border-radius:15px;box-shadow:0 2px 8px #0001;line-height:1.7}
-#map{height:250px;border-radius:15px;margin:10px 0}.open{color:green;font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;font-family:Arial,sans-serif;color:#172b25}
+header{background:#087f5b;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:15px}
+.page{display:none}.active{display:block}
+.card{background:white;padding:16px;margin:12px 0;border-radius:15px;box-shadow:0 2px 9px #0000000c}
+h2{color:#087f5b}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+button{border:0;background:#087f5b;color:white;padding:13px;border-radius:10px;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#263238}
+button.danger{background:#d32f2f}
+button.orange{background:#ed8b16}
+button:disabled{opacity:.5}
+.full{width:100%}
+.product{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{color:#087f5b;font-weight:bold}
+.nav{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.nav button{flex:1;min-width:90px}
+.small{font-size:13px;color:#66736e}
+#message{padding:12px;border-radius:10px;background:#e5f5ee;display:none;margin:10px 0;white-space:pre-wrap}
+img.product-image{width:65px;height:65px;object-fit:cover;border-radius:10px}
 </style>
 </head>
 <body>
 
-<!-- 1) الصفحة اللولة -->
-<div id="home" class="page active">
-  <h1>🛒 سوقنا</h1><p style="text-align:center">شنو نتا؟</p>
-  <button onclick="show('clientLogin')">👤 كليان</button>
-  <button class="btn2" onclick="show('shopLogin')">🏪 صاحب محل</button>
-  <button class="btn3" onclick="show('driverLogin')">🛵 ليفرور</button>
+<header>
+<h1>🛍️ CityMall</h1>
+<p>كلشي قريب ليك، تسوق من مدينتك</p>
+</header>
+
+<main>
+<div id="message"></div>
+
+<!-- الإعداد -->
+<section id="setup" class="page active">
+<div class="card">
+<h2>⚙️ ربط CityMall</h2>
+<p>دخل معلومات مشروع Supabase ديالك.</p>
+<input id="projectUrl" placeholder="Project URL">
+<input id="publicKey" placeholder="Publishable Key">
+<button class="full" onclick="connect()">ربط التطبيق</button>
+<p class="small">المفتاح العام فقط. لا تضع Secret Key هنا.</p>
+</div>
+</section>
+
+<!-- الدخول -->
+<section id="auth" class="page">
+<div class="card">
+<h2>مرحبا بك في CityMall</h2>
+<div class="nav">
+<button onclick="authMode='login'">دخول</button>
+<button class="secondary" onclick="authMode='signup'">حساب جديد</button>
+</div>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<input id="fullName" placeholder="الاسم الكامل">
+<input id="phone" placeholder="رقم الهاتف">
+<select id="role">
+<option value="client">زبون</option>
+<option value="shop">صاحب محل</option>
+<option value="driver">ليفرور</option>
+</select>
+<input id="city" placeholder="المدينة">
+<button class="full" onclick="authenticate()">متابعة</button>
+</div>
+</section>
+
+<!-- الزبون -->
+<section id="client" class="page">
+<div class="card">
+<h2>🛍️ مرحبا بك في المتاجر</h2>
+<p id="clientInfo"></p>
+<input id="search" placeholder="قلب على محل أو منتج..." oninput="renderProducts()">
+<button onclick="loadProducts()">تحديث المتاجر</button>
 </div>
 
-<!-- 2) الكليان: تسجيل غير بالنمرة -->
-<div id="clientLogin" class="page">
-  <h1>👤 كليان</h1>
-  <input id="clientPhone" type="tel" placeholder="نمرة التيليفون 06...">
-  <select id="clientCity"><option>تطوان</option><option>طنجة</option><option>الدار البيضاء</option><option>الرباط</option></select>
-  <button onclick="loginClient()">دخول</button>
-  <button class="btn2" onclick="show('home')">رجوع</button>
+<div id="shopList"></div>
+<div class="card">
+<h2>🛒 سلة المشتريات</h2>
+<div id="cart"></div>
+<select id="payment">
+<option value="cash">الدفع نقدا عند الاستلام</option>
+</select>
+<textarea id="address" placeholder="عنوان التوصيل بالتفصيل"></textarea>
+<button class="full" onclick="checkout()">تأكيد الطلب</button>
 </div>
 
-<div id="clientHome" class="page">
-  <h1>المحلات الحالين في مدينتك</h1>
-  <div id="map"></div>
-  <label><b>💳 طريقة الدفع:</b></label>
-  <select id="payment">
-    <option>💵 كاش عند الاستلام</option>
-    <option>🟠 Cash Plus</option>
-    <option>🔵 CIH Bank</option>
-    <option>🟡 البريد بنك</option>
-    <option>🅿️ PayPal</option>
-  </select>
-  <div id="shops"></div>
-  <h3>📦 الطلبات ديالي</h3><div id="myOrders"></div>
-  <button class="btn2" onclick="show('home')">خروج</button>
+<div class="card">
+<h2>📦 طلباتي</h2>
+<div id="clientOrders"></div>
+</div>
+</section>
+
+<!-- التاجر -->
+<section id="merchant" class="page">
+<div class="card">
+<h2>🏪 لوحة التاجر</h2>
+<div id="shopInfo"></div>
+<input id="newShopName" placeholder="اسم المحل">
+<input id="newShopPhone" placeholder="هاتف المحل">
+<input id="newShopCity" placeholder="المدينة">
+<input id="newShopAddress" placeholder="عنوان المحل">
+<button class="full" onclick="createShop()">إنشاء المحل</button>
 </div>
 
-<!-- 3) صاحب المحل: السمية + النمرة -->
-<div id="shopLogin" class="page">
-  <h1>🏪 صاحب محل</h1>
-  <input id="shopName" placeholder="سمية المحل">
-  <input id="shopPhone" type="tel" placeholder="نمرة التيليفون">
-  <select id="shopCity"><option>تطوان</option><option>طنجة</option><option>الدار البيضاء</option><option>الرباط</option></select>
-  <button onclick="loginShop()">دخول</button>
-  <button class="btn2" onclick="show('home')">رجوع</button>
+<div class="card">
+<h2>📦 إضافة منتج</h2>
+<input id="productTitle" placeholder="اسم المنتج">
+<textarea id="productDescription" placeholder="وصف المنتج"></textarea>
+<input id="productPrice" type="number" min="0" placeholder="الثمن بالدرهم">
+<input id="productStock" type="number" min="0" placeholder="الكمية">
+<input id="productImage" placeholder="رابط صورة المنتج (اختياري)">
+<button class="full" onclick="addProduct()">إضافة المنتج</button>
 </div>
 
-<div id="shopHome" class="page">
-  <h1>تحكم في المحل</h1>
-  <div class="card">💰 المحفظة: <b id="wallet">0 درهم</b><br>📦 عدد الكوموندات المقبولة: <b id="ordersCount">0</b></div>
-  <div class="card">
-    <label>المحل حال دابا؟</label>
-    <select id="isOpen"><option value="1">حال 🟢</option><option value="0">ساد 🔴</option></select>
-    <input id="productName" placeholder="سمية المنتج مثلا: خبز">
-    <input id="productPrice" type="number" placeholder="الثمن بالدرهم">
-    <button onclick="addProduct()">زيد منتج للمحل اللول</button>
-  </div>
-  <h3>📥 الطلبات اللي جاوك</h3><div id="shopOrders"></div>
-  <button class="btn2" onclick="show('home')">خروج</button>
+<div class="card">
+<h2>🟢 حالة المحل</h2>
+<button onclick="setShopStatus(true)">فتح المحل</button>
+<button class="danger" onclick="setShopStatus(false)">إغلاق المحل</button>
 </div>
 
-<!-- 4) الليفرور: السمية + النمرة -->
-<div id="driverLogin" class="page">
-  <h1>🛵 ليفرور</h1>
-  <input id="driverName" placeholder="سميتك">
-  <input id="driverPhone" type="tel" placeholder="نمرة التيليفون">
-  <button onclick="loginDriver()">دخول</button>
-  <button class="btn2" onclick="show('home')">رجوع</button>
+<div class="card">
+<h2>📥 الطلبات الجديدة</h2>
+<div id="merchantOrders"></div>
 </div>
 
-<div id="driverHome" class="page">
-  <h1>طلبات التوصيل</h1>
-  <div id="driverOrders"></div>
-  <button class="btn2" onclick="show('home')">خروج</button>
+<div class="card">
+<h2>📋 منتجاتي</h2>
+<div id="merchantProducts"></div>
 </div>
+</section>
+
+<!-- الليفرور -->
+<section id="driver" class="page">
+<div class="card">
+<h2>🛵 لوحة الليفرور</h2>
+<p>الطلبات المسندة لحسابك.</p>
+<button onclick="loadDriverOrders()">تحديث الطلبات</button>
+<div id="driverOrders"></div>
+</div>
+</section>
+
+<!-- الحساب -->
+<section id="account" class="page">
+<div class="card">
+<h2>👤 حسابي</h2>
+<div id="accountInfo"></div>
+<button class="danger full" onclick="logout()">تسجيل الخروج</button>
+</div>
+</section>
+
+</main>
 
 <script>
-let shopsData=[
- {id:1,name:"حانوت النور",city:"تطوان",open:true,lat:35.57,lng:-5.36,products:[{name:"خبز",price:2},{name:"حليب",price:7}]},
- {id:2,name:"سوبير البركة",city:"تطوان",open:true,lat:35.58,lng:-5.37,products:[{name:"بيض 12",price:18},{name:"زيت",price:25}]},
- {id:3,name:"حانوت ساد",city:"تطوان",open:false,lat:35.56,lng:-5.35,products:[{name:"سكر",price:6}]},
- {id:4,name:"مارشي طنجة",city:"طنجة",open:true,lat:35.78,lng:-5.81,products:[{name:"سكر",price:6}]}
-];
-let drivers=[{name:"يوسف",dist:"0.5 كم"},{name:"عمر",dist:"1.2 كم"},{name:"سفيان",dist:"2 كم"}];
-let orders=JSON.parse(localStorage.getItem("souqna_orders")||"[]");
-let wallet=+localStorage.getItem("souqna_wallet")||0;
-let map=null;
+let db=null;
+let user=null;
+let profile=null;
+let myShop=null;
+let products=[];
+let shops=[];
+let cartItems=[];
+let authMode="login";
 
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
-function save(){localStorage.setItem("souqna_orders",JSON.stringify(orders));localStorage.setItem("souqna_wallet",wallet)}
-function statusText(s){return {pending:"⏳ كيتسنى صاحب المحل",accepted:"✅ قبلو المحل، كيتسنى الليفرور",delivering:"🛵 الليفرور في الطريق",rejected:"❌ رفضو المحل",noDriver:"❌ ما لقينا حتى ليفرور"}[s]||s}
-
-/* الكليان */
-function loginClient(){
- if(!clientPhone.value.trim())return alert("دخل نمرة التيليفون");
- show('clientHome');renderShops();renderMyOrders();initMap();
+function msg(t){
+ const el=document.getElementById("message");
+ el.style.display="block";
+ el.textContent=t;
+ window.scrollTo(0,0);
 }
-function initMap(){
- if(map){map.invalidateSize();return}
- map=L.map('map').setView([35.57,-5.36],13);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
- shopsData.filter(s=>s.open).forEach(s=>L.marker([s.lat,s.lng]).addTo(map).bindPopup(s.name));
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
 }
-function renderShops(){
- let city=clientCity.value;
- shops.innerHTML=shopsData.filter(s=>s.city==city&&s.open).map(s=>`
-  <div class="card"><b>${s.name}</b> <span class="open">حال 🟢</span>
-  ${s.products.map(p=>`<p>${p.name} - ${p.price} درهم</p><button onclick="order(${s.id},'${p.name}',${p.price})">طلب ${p.name}</button>`).join("")}
-  </div>`).join("")||"<div class='card'>ما كاين حتى محل حال في مدينتك</div>";
+function page(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
 }
-function order(shopId,product,price){
- let shop=shopsData.find(s=>s.id==shopId);
- orders.push({id:Date.now(),shop:shop.name,product,price,client:clientPhone.value,
-   payment:payment.value,status:"pending",driver:"كيتسنى المحل",driverIndex:0});
- save();renderMyOrders();
- alert("تصيفط الطلب ✅\nالدفع: "+payment.value+"\nكنتسناو صاحب المحل يقبل ولا يرفض");
-}
-function renderMyOrders(){
- let mine=orders.filter(o=>o.client==clientPhone.value);
- myOrders.innerHTML=mine.map(o=>`<div class="card"><b>${o.product}</b> من ${o.shop} - ${o.price} درهم<br>💳 ${o.payment}<br>${statusText(o.status)}<br>🛵 الليفرور: ${o.driver}</div>`).join("")||"<div class='card'>ما طلبتي والو باقي</div>";
+function connect(){
+ try{
+ const url=document.getElementById("projectUrl").value.trim();
+ const key=document.getElementById("publicKey").value.trim();
+ if(!url||!key)return msg("دخل Project URL و Publishable Key");
+ db=window.supabase.createClient(url,key);
+ msg("تم إنشاء الاتصال. جاري التحقق...");
+ startApp();
+ }catch(e){msg(e.message)}
 }
 
-/* صاحب المحل */
-function loginShop(){
- if(!shopName.value.trim()||!shopPhone.value.trim())return alert("دخل السمية والنمرة");
- show('shopHome');renderShop();
-}
-function addProduct(){
- if(!productName.value||!productPrice.value)return alert("دخل المنتج والثمن");
- shopsData[0].products.push({name:productName.value,price:+productPrice.value});
- shopsData[0].open=isOpen.value=="1";
- alert("تزاد ✅ "+productName.value+" بـ "+productPrice.value+" درهم");
-}
-function renderShop(){
- document.getElementById('wallet').textContent=wallet+" درهم";
- ordersCount.textContent=orders.filter(o=>["accepted","delivering"].includes(o.status)).length;
- shopOrders.innerHTML=orders.map(o=>`
-  <div class="card"><b>${o.product}</b> - ${o.price} درهم<br>
-  🏪 ${o.shop}<br>📞 الكليان: ${o.client}<br>💳 الدفع: <b>${o.payment}</b><br>
-  ${statusText(o.status)}
-  ${o.status=="pending"?`
-    <button class="accept" onclick="shopAccept(${o.id})">✅ قبل الطلبية</button>
-    <button class="reject" onclick="shopReject(${o.id})">❌ رفض</button>`:""}
-  </div>`).join("")||"<div class='card'>ما كاين حتى طلب</div>";
-}
-function shopAccept(id){
- let o=orders.find(o=>o.id==id);
- o.status="accepted";o.driverIndex=0;o.driver=drivers[0].name+" ("+drivers[0].dist+")";
- wallet+=o.price;save();renderShop();
- alert("قبلتي ✅ تزادت "+o.price+" درهم في المحفظة\nالطلبية مشات لليفرور: "+o.driver);
-}
-function shopReject(id){
- if(!confirm("متأكد بغيتي ترفض؟"))return;
- orders.find(o=>o.id==id).status="rejected";save();renderShop();
- alert("رفضتي الطلبية ❌ غادي تبان عند الكليان");
+async function startApp(){
+ if(!db)return;
+ const {data,error}=await db.auth.getSession();
+ if(error)return msg(error.message);
+ if(data.session){
+ user=data.session.user;
+ await loadProfile();
+ }else page("auth");
 }
 
-/* الليفرور */
-function loginDriver(){
- if(!driverName.value.trim()||!driverPhone.value.trim())return alert("دخل السمية والنمرة");
- show('driverHome');renderDriver();
+async function authenticate(){
+ if(!db)return msg("ربط التطبيق أولا");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return msg("دخل البريد وكلمة المرور");
+
+ let result;
+ if(authMode==="signup"){
+ const full_name=document.getElementById("fullName").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const account_type=document.getElementById("role").value;
+ const city=document.getElementById("city").value.trim();
+
+ if(!full_name)return msg("دخل الاسم الكامل");
+
+ result=await db.auth.signUp({email,password});
+ if(result.error)return msg(result.error.message);
+ if(!result.data.user)return msg("لم يتم إنشاء الحساب");
+
+ user=result.data.user;
+
+ if(result.data.session){
+ const {error:e}=await db.from("profiles").upsert({
+ id:user.id,full_name,phone,account_type,city
+ });
+ if(e)return msg("الحساب تخلق، ولكن تعذر حفظ الملف الشخصي: "+e.message);
+ await loadProfile();
+ }else{
+ msg("تم إنشاء الحساب. أكد البريد الإلكتروني ثم سجل الدخول.");
+ }
+ }else{
+ result=await db.auth.signInWithPassword({email,password});
+ if(result.error)return msg(result.error.message);
+ user=result.data.user;
+ await loadProfile();
+ }
 }
-function renderDriver(){
- let list=orders.filter(o=>o.status=="accepted");
- driverOrders.innerHTML=list.map(o=>`
-  <div class="card"><b>طلب توصيل 🛵</b><br>🏪 ${o.shop} ← 📞 ${o.client}<br>
-  📦 ${o.product} - ${o.price} درهم<br>💳 الدفع: <b>${o.payment}</b><br>
-  الليفرور المعين: ${o.driver}
-  <button class="accept" onclick="driverAccept(${o.id})">✅ قبل</button>
-  <button class="reject" onclick="driverReject(${o.id})">❌ رفض</button></div>`).join("")
-  ||"<div class='card'>ما كاين حتى طلب دابا<br>الطلب كيوصلك غير ملي صاحب المحل يقبلو</div>";
+
+async function loadProfile(){
+ const {data,error}=await db.from("profiles")
+ .select("*").eq("id",user.id).maybeSingle();
+
+ if(error)return msg("خطأ في تحميل الحساب: "+error.message);
+ profile=data;
+ if(!profile)return msg("الحساب موجود ولكن الملف الشخصي غير موجود. تحقق من صلاحيات profiles.");
+
+ document.getElementById("accountInfo").textContent=
+ (profile.full_name||"")+
+ " | "+(profile.phone||"")+
+ " | "+(profile.account_type||"");
+
+ if(profile.account_type==="client"){
+ page("client");
+ document.getElementById("clientInfo").textContent=
+ "مرحبا "+(profile.full_name||"");
+ await loadProducts();
+ await loadClientOrders();
+ }else if(profile.account_type==="shop"){
+ page("merchant");
+ await loadMerchant();
+ }else if(profile.account_type==="driver"){
+ page("driver");
+ await loadDriverOrders();
+ }else{
+ msg("نوع الحساب غير معروف.");
+ }
 }
-function driverAccept(id){
- orders.find(o=>o.id==id).status="delivering";save();renderDriver();
- alert("قبلتي ✅ سير جيب الطلبية من المحل");
+
+async function loadProducts(){
+ const a=await db.from("shops").select("*").eq("is_open",true);
+ if(a.error)return msg(a.error.message);
+ shops=a.data||[];
+
+ const b=await db.from("products")
+ .select("*").eq("is_available",true).gt("stock",0);
+ if(b.error)return msg(b.error.message);
+ products=b.data||[];
+ renderProducts();
 }
-function driverReject(id){
- let o=orders.find(o=>o.id==id);o.driverIndex++;
- if(o.driverIndex>=drivers.length){o.status="noDriver";o.driver="حتى واحد";alert("رفضتي ❌ وما بقى حتى ليفرور قريب")}
- else{o.driver=drivers[o.driverIndex].name+" ("+drivers[o.driverIndex].dist+")";
-      alert("رفضتي ❌ تحول أوتوماتيك لليفرور القريب: "+o.driver)}
- save();renderDriver();
+
+function renderProducts(){
+ const term=(document.getElementById("search").value||"").toLowerCase();
+ const filtered=products.filter(p=>{
+ const s=shops.find(x=>x.id===p.shop_id);
+ return (p.name||"").toLowerCase().includes(term)||
+ (s?.name||"").toLowerCase().includes(term);
+ });
+
+ document.getElementById("shopList").innerHTML=shops.map(s=>{
+ const list=filtered.filter(p=>p.shop_id===s.id);
+ if(!list.length)return "";
+ return `<div class="card">
+ <h2>🏪 ${escapeHTML(s.name)}</h2>
+ <p class="small">${escapeHTML(s.city||"")} - ${escapeHTML(s.address||"")}</p>
+ ${list.map(p=>`
+ <div class="product">
+ <div>
+ <b>${escapeHTML(p.name)}</b>
+ <div class="price">${p.price} درهم</div>
+ <small>المتوفر: ${p.stock}</small>
+ </div>
+ <button onclick="addCart('${p.id}')">أضف للسلة</button>
+ </div><hr>
+ `).join("")}
+ </div>`;
+ }).join("")||"<div class='card'>لا توجد منتجات متاحة حاليا.</div>";
 }
+
+function addCart(id){
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ const old=cartItems.find(x=>x.id===id);
+ if(old)old.quantity++;
+ else cartItems.push({...p,quantity:1});
+ renderCart();
+}
+function renderCart(){
+ document.getElementById("cart").innerHTML=
+ cartItems.map(p=>`
+ <div class="product">
+ <span>${escapeHTML(p.name)} × ${p.quantity}</span>
+ <span>${(p.price*p.quantity).toFixed(2)} درهم</span>
+ <button class="danger" onclick="removeCart('${p.id}')">حذف</button>
+ </div>`).join("")||"السلة فارغة";
+
+ const total=cartItems.reduce((n,p)=>n+p.price*p.quantity,0);
+ document.getElementById("cart").innerHTML+=
+ `<h3>المجموع: ${total.toFixed(2)} درهم</h3>`;
+}
+function removeCart(id){
+ cartItems=cartItems.filter(x=>x.id!==id);
+ renderCart();
+}
+
+async function checkout(){
+ if(!cartItems.length)return msg("السلة فارغة");
+ const address=document.getElementById("address").value.trim();
+ if(!address)return msg("دخل عنوان التوصيل");
+
+ const shopId=cartItems[0].shop_id;
+ if(cartItems.some(p=>p.shop_id!==shopId))
+ return msg("اختار منتجات من محل واحد في كل طلب.");
+
+ const total=cartItems.reduce((n,p)=>n+p.price*p.quantity,0);
+ const {data:order,error}=await db.from("orders").insert({
+ client_id:user.id,
+ shop_id:shopId,
+ status:"pending",
+ payment_method:document.getElementById("payment").value,
+ total,
+ delivery_address:address
+ }).select().single();
+
+ if(error)return msg("تعذر إنشاء الطلب: "+error.message);
+
+ const rows=cartItems.map(p=>({
+ order_id:order.id,
+ product_id:p.id,
+ quantity:p.quantity,
+ unit_price:p.price
+ }));
+
+ const {error:e}=await db.from("order_items").insert(rows);
+ if(e)return msg("تم إنشاء الطلب لكن تعذر حفظ تفاصيله: "+e.message);
+
+ cartItems=[];
+ renderCart();
+ await loadClientOrders();
+ msg("تم إرسال طلبك بنجاح! رقم الطلب: "+order.id);
+}
+
+async function loadClientOrders(){
+ const {data,error}=await db.from("orders")
+ .select("id,status,total,payment_method,delivery_address,created_at")
+ .eq("client_id",user.id).order("created_at",{ascending:false});
+
+ if(error)return msg(error.message);
+
+ document.getElementById("clientOrders").innerHTML=
+ (data||[]).map(o=>`
+ <div class="card">
+ <b>طلب رقم: ${escapeHTML(o.id.slice(0,8))}</b>
+ <p>${o.total} درهم</p>
+ <p>الحالة: ${escapeHTML(o.status)}</p>
+ <p>${escapeHTML(o.payment_method)}</p>
+ </div>`).join("")||"لا توجد طلبات.";
+}
+
+async function loadMerchant(){
+ const {data,error}=await db.from("shops")
+ .select("*").eq("owner_id",user.id).maybeSingle();
+
+ if(error)return msg(error.message);
+ myShop=data;
+ document.getElementById("shopInfo").textContent=
+ myShop?"المحل: "+myShop.name:"أنشئ محلك للبدء.";
+
+ if(myShop){
+ await loadMerchantProducts();
+ await loadMerchantOrders();
+ }
+}
+
+async function createShop(){
+ const name=document.getElementById("newShopName").value.trim();
+ if(!name)return msg("دخل اسم المحل");
+
+ const {data,error}=await db.from("shops").insert({
+ owner_id:user.id,
+ name,
+ phone:document.getElementById("newShopPhone").value,
+ city:document.getElementById("newShopCity").value,
+ address:document.getElementById("newShopAddress").value,
+ is_open:true,
+ status:"pending"
+ }).select().single();
+
+ if(error)return msg(error.message);
+ myShop=data;
+ msg("تم إنشاء المحل. انتظر الموافقة إذا كانت مطلوبة.");
+ await loadMerchant();
+}
+
+async function addProduct(){
+ if(!myShop)return msg("أنشئ المحل أولا");
+ const name=document.getElementById("productTitle").value.trim();
+ const price=Number(document.getElementById("productPrice").value);
+ const stock=Number(document.getElementById("productStock").value);
+
+ if(!name||!Number.isFinite(price)||price<=0||
+ !Number.isInteger(stock)||stock<0)
+ return msg("راجع اسم المنتج والثمن والكمية");
+
+ const {error}=await db.from("products").insert({
+ shop_id:myShop.id,
+ name,
+ description:document.getElementById("productDescription").value,
+ price,
+ stock,
+ image_url:document.getElementById("productImage").value||null,
+ is_available:stock>0
+ });
+ if(error)return msg(error.message);
+ msg("تمت إضافة المنتج.");
+ await loadMerchantProducts();
+}
+
+async function loadMerchantProducts(){
+ const {data,error}=await db.from("products")
+ .select("*").eq("shop_id",myShop.id);
+ if(error)return msg(error.message);
+
+ document.getElementById("merchantProducts").innerHTML=
+ (data||[]).map(p=>`
+ <div class="card">
+ <b>${escapeHTML(p.name)}</b>
+ <p>${p.price} درهم - المخزون: ${p.stock}</p>
+ <button class="danger" onclick="deleteProduct('${p.id}')">حذف</button>
+ </div>`).join("")||"لا توجد منتجات.";
+}
+
+async function deleteProduct(id){
+ if(!confirm("هل تريد حذف هذا المنتج؟"))return;
+ const {error}=await db.from("products").delete().eq("id",id);
+ if(error)return msg(error.message);
+ await loadMerchantProducts();
+}
+
+async function setShopStatus(open){
+ if(!myShop)return msg("أنشئ المحل أولا");
+ const {error}=await db.from("shops")
+ .update({is_open:open}).eq("id",myShop.id);
+ if(error)return msg(error.message);
+ msg(open?"المحل مفتوح":"المحل مغلق");
+}
+
+async function loadMerchantOrders(){
+ const {data,error}=await db.from("orders")
+ .select("id,status,total,payment_method,delivery_address,created_at")
+ .eq("shop_id",myShop.id).order("created_at",{ascending:false});
+
+ if(error)return msg(error.message);
+
+ document.getElementById("merchantOrders").innerHTML=
+ (data||[]).map(o=>`
+ <div class="card">
+ <b>طلب ${escapeHTML(o.id.slice(0,8))}</b>
+ <p>المجموع: ${o.total} درهم</p>
+ <p>العنوان: ${escapeHTML(o.delivery_address)}</p>
+ <p>الدفع: ${escapeHTML(o.payment_method)}</p>
+ <p>الحالة: ${escapeHTML(o.status)}</p>
+ ${o.status==="pending"?`
+ <button onclick="updateOrder('${o.id}','accepted')">قبول</button>
+ <button class="danger" onclick="updateOrder('${o.id}','rejected')">رفض</button>
+ `:""}
+ </div>`).join("")||"لا توجد طلبات.";
+}
+
+async function updateOrder(id,status){
+ const {error}=await db.from("orders")
+ .update({status}).eq("id",id);
+ if(error)return msg(error.message);
+ await loadMerchantOrders();
+ msg("تم تحديث الطلب.");
+}
+
+async function loadDriverOrders(){
+ const {data,error}=await db.from("deliveries")
+ .select("id,order_id,status,created_at")
+ .eq("driver_id",user.id).order("created_at",{ascending:false});
+
+ if(error)return msg(error.message);
+
+ document.getElementById("driverOrders").innerHTML=
+ (data||[]).map(d=>`
+ <div class="card">
+ <b>طلب توصيل</b>
+ <p>رقم الطلب: ${escapeHTML(d.order_id)}</p>
+ <p>الحالة: ${escapeHTML(d.status)}</p>
+ ${d.status==="pending"?`
+ <button onclick="updateDelivery('${d.id}','accepted')">قبول التوصيل</button>
+ <button class="danger" onclick="updateDelivery('${d.id}','rejected')">رفض</button>`:""}
+ ${d.status==="accepted"?`
+ <button onclick="updateDelivery('${d.id}','delivering')">بدأ التوصيل</button>`:""}
+ ${d.status==="delivering"?`
+ <button onclick="updateDelivery('${d.id}','delivered')">تم التسليم</button>`:""}
+ </div>`).join("")||"لا توجد توصيلات مسندة إليك.";
+}
+
+async function updateDelivery(id,status){
+ const {error}=await db.from("deliveries")
+ .update({status}).eq("id",id);
+ if(error)return msg(error.message);
+ await loadDriverOrders();
+ msg("تم تحديث حالة التوصيل.");
+}
+
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error)return msg(error.message);
+ user=null;profile=null;myShop=null;
+ cartItems=[];
+ page("auth");
+ msg("تم تسجيل الخروج.");
+}
+
+window.addEventListener("DOMContentLoaded",()=>{
+ const savedUrl=localStorage.getItem("citymall_url");
+ const savedKey=localStorage.getItem("citymall_key");
+ if(savedUrl&&savedKey){
+ document.getElementById("projectUrl").value=savedUrl;
+ document.getElementById("publicKey").value=savedKey;
+ connect();
+ }
+});
 </script>
 </body>
 </html>
